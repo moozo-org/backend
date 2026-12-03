@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+put:
+  operationId: updateEventSettings
+  tags:
+    - Events
+  summary: Update the event options
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/EventSettingsRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/EventSettings.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

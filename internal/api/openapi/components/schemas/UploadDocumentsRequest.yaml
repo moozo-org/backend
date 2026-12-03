@@ -1,0 +1,11 @@
+type: object
+description: Official supporting documents of the provider.
+required:
+  - documents
+properties:
+  documents:
+    type: array
+    items:
+      type: string
+      format: binary
+    minItems: 1

@@ -25,10 +25,10 @@ func TestRegisterUser(t *testing.T) {
 		repoErr  error
 		wantErr  error
 	}{
-		"planner":  {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RolePlanner}},
-		"provider": {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleProvider}},
+		"organizer": {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleOrganizer}},
+		"provider":  {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleProvider}},
 		"email is normalized": {
-			cmd: RegisterUser{Email: "  Jane@Example.com ", Password: "correct horse", Role: moozo.RolePlanner},
+			cmd: RegisterUser{Email: "  Jane@Example.com ", Password: "correct horse", Role: moozo.RoleOrganizer},
 		},
 		"admin role": {
 			cmd:     RegisterUser{Email: "eve@example.com", Password: "password123", Role: moozo.RoleAdmin},
@@ -44,16 +44,16 @@ func TestRegisterUser(t *testing.T) {
 		},
 		// 40 characters, 80 bytes: passes the spec's maxLength, fails bcrypt.
 		"password over 72 bytes": {
-			cmd:     RegisterUser{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: moozo.RolePlanner},
+			cmd:     RegisterUser{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: moozo.RoleOrganizer},
 			wantErr: ErrPasswordTooLong,
 		},
 		"email taken": {
-			cmd:      RegisterUser{Email: "Jane@example.com", Password: "password123", Role: moozo.RolePlanner},
+			cmd:      RegisterUser{Email: "Jane@example.com", Password: "password123", Role: moozo.RoleOrganizer},
 			existing: []*moozo.User{{Email: "jane@example.com"}},
 			wantErr:  moozo.ErrEmailTaken,
 		},
 		"repository failure": {
-			cmd:     RegisterUser{Email: "jane@example.com", Password: "password123", Role: moozo.RolePlanner},
+			cmd:     RegisterUser{Email: "jane@example.com", Password: "password123", Role: moozo.RoleOrganizer},
 			repoErr: errBoom,
 			wantErr: errBoom,
 		},

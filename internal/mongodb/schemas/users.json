@@ -9,7 +9,7 @@
         "_id": { "bsonType": "binData" },
         "email": { "bsonType": "string", "minLength": 3, "maxLength": 254 },
         "password_hash": { "bsonType": "string", "minLength": 1 },
-        "role": { "enum": ["planner", "provider", "admin"] },
+        "role": { "enum": ["organizer", "provider", "admin"] },
         "created_at": { "bsonType": "date" },
         "updated_at": { "bsonType": "date" }
       }

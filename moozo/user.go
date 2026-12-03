@@ -12,17 +12,17 @@ import (
 type Role string
 
 const (
-	RolePlanner  Role = "planner"
-	RoleProvider Role = "provider"
-	RoleAdmin    Role = "admin"
+	RoleOrganizer Role = "organizer"
+	RoleProvider  Role = "provider"
+	RoleAdmin     Role = "admin"
 )
 
 // Roles lists every role a stored user may hold, in the order the collection
 // validator declares them.
-var Roles = []Role{RolePlanner, RoleProvider, RoleAdmin}
+var Roles = []Role{RoleOrganizer, RoleProvider, RoleAdmin}
 
 // SelfServiceRoles are the roles anyone can grant themselves by registering.
-var SelfServiceRoles = []Role{RolePlanner, RoleProvider}
+var SelfServiceRoles = []Role{RoleOrganizer, RoleProvider}
 
 func (r Role) IsSelfService() bool {
 	return slices.Contains(SelfServiceRoles, r)

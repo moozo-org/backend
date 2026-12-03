@@ -1,0 +1,12 @@
+type: object
+required:
+  - rating
+  - content
+properties:
+  rating:
+    type: integer
+    minimum: 1
+    maximum: 5
+  content:
+    type: string
+    minLength: 1

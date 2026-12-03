@@ -1,0 +1,16 @@
+type: object
+required:
+  - id
+  - shape
+  - capacity
+  - position
+properties:
+  id:
+    type: string
+    format: uuid
+  shape:
+    type: string
+  capacity:
+    type: integer
+  position:
+    type: string

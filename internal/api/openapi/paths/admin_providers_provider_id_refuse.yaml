@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../components/parameters/ProviderId.yaml
+post:
+  operationId: refuseProvider
+  tags:
+    - Administration
+  summary: Refuse a provider
+  description: "Only a pending provider. The reason is optional. Requires role: admin."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RefuseProviderRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Provider.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

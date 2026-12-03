@@ -36,19 +36,19 @@ func TestRegister(t *testing.T) {
 		wantErr  func(error) bool
 	}{
 		"stores user": {
-			user:    newUser("jane@example.com", moozo.RolePlanner),
+			user:    newUser("jane@example.com", moozo.RoleOrganizer),
 			wantErr: func(err error) bool { return err == nil },
 		},
 		"email taken": {
 			existing: []*moozo.User{newUser("jane@example.com", moozo.RoleProvider)},
-			user:     newUser("jane@example.com", moozo.RolePlanner),
+			user:     newUser("jane@example.com", moozo.RoleOrganizer),
 			wantErr:  func(err error) bool { return errors.Is(err, moozo.ErrEmailTaken) },
 		},
 		// The index is case-insensitive, so uniqueness does not depend on
 		// every caller normalizing emails first.
 		"email taken with different case": {
 			existing: []*moozo.User{newUser("jane@example.com", moozo.RoleProvider)},
-			user:     newUser("Jane@Example.COM", moozo.RolePlanner),
+			user:     newUser("Jane@Example.COM", moozo.RoleOrganizer),
 			wantErr:  func(err error) bool { return errors.Is(err, moozo.ErrEmailTaken) },
 		},
 		// Only the email index maps to ErrEmailTaken; a validator rejection
@@ -105,7 +105,7 @@ func TestFindUserByEmail(t *testing.T) {
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			repo := newRepository(t)
-			jane := newUser("jane@example.com", moozo.RolePlanner)
+			jane := newUser("jane@example.com", moozo.RoleOrganizer)
 			if err := repo.Register(t.Context(), jane); err != nil {
 				t.Fatal(err)
 			}

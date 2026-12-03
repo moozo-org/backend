@@ -1,0 +1,12 @@
+type: object
+description: end_date must be in the future.
+required:
+  - end_date
+  - reason
+properties:
+  end_date:
+    type: string
+    format: date
+  reason:
+    type: string
+    minLength: 1

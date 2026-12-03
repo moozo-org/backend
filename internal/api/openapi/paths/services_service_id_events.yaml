@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: attachServiceToEvent
+  tags:
+    - Services
+  summary: Link a service to an event
+  description: "The service must be validated and the event must exist. A service can be linked to several events. Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AttachServiceToEventRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

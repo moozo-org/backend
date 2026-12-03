@@ -1,0 +1,35 @@
+get:
+  operationId: listAdminServices
+  tags:
+    - Administration
+  summary: List services
+  description: "Requires role: admin."
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: status
+      in: query
+      required: false
+      schema:
+        $ref: ../components/schemas/ServiceStatus.yaml
+    - name: search
+      in: query
+      required: false
+      schema:
+        type: string
+    - $ref: ../components/parameters/Page.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServicePage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

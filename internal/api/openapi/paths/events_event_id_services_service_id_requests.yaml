@@ -1,0 +1,28 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: requestService
+  tags:
+    - Service requests
+  summary: Request a service for an event
+  description: "Created as pending. The provider is notified. Requires role: organizer."
+  security:
+    - bearerAuth: []
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServiceRequest.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

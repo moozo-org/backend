@@ -1,0 +1,9 @@
+type: object
+required:
+  - guests
+properties:
+  guests:
+    type: array
+    items:
+      $ref: ./GuestRequest.yaml
+    minItems: 1

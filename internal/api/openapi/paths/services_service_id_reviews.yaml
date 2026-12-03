@@ -1,0 +1,53 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+get:
+  operationId: listServiceReviews
+  tags:
+    - Reviews
+  summary: List the published reviews of a service
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ReviewPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: createReview
+  tags:
+    - Reviews
+  summary: Publish a review
+  description: Refused with 403 and an explicit message while the right to publish reviews is suspended.
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ReviewRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Review.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

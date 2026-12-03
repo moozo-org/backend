@@ -1,0 +1,7 @@
+type: string
+description: Moderation status of a provider.
+enum:
+  - pending
+  - validated
+  - refused
+  - suspended

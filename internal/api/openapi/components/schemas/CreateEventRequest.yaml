@@ -1,0 +1,27 @@
+type: object
+description: start_date must be in the future and end_date not before it. The organizer is the authenticated user. services are existing service ids.
+required:
+  - title
+  - description
+  - start_date
+  - end_date
+properties:
+  title:
+    type: string
+    minLength: 3
+  description:
+    type: string
+  start_date:
+    type: string
+    format: date
+  end_date:
+    type: string
+    format: date
+  guests:
+    type: array
+    items:
+      $ref: ./GuestRequest.yaml
+  services:
+    type: array
+    items:
+      $ref: ./EventServiceRequest.yaml

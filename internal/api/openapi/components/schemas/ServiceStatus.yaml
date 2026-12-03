@@ -1,0 +1,10 @@
+type: string
+description: Service lifecycle.
+enum:
+  - draft
+  - pending_validation
+  - validated
+  - refused
+  - suspended
+  - deleted
+  - paused

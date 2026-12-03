@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../components/parameters/RequestId.yaml
+post:
+  operationId: declineServiceRequest
+  tags:
+    - Service requests
+  summary: Refuse a request
+  description: "Only a pending request. The reason is optional. Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ServiceRequestDeclineRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServiceRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

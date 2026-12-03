@@ -1,0 +1,25 @@
+parameters:
+  - $ref: ../components/parameters/PaymentId.yaml
+  - $ref: ../components/parameters/DisputeId.yaml
+get:
+  operationId: getDispute
+  tags:
+    - Payments
+  summary: Get a dispute
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Dispute.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

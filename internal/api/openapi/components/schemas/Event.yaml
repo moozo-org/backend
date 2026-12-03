@@ -1,0 +1,38 @@
+type: object
+required:
+  - id
+  - organizer_id
+  - title
+  - description
+  - start_date
+  - end_date
+  - status
+  - guests
+  - services
+properties:
+  id:
+    type: string
+    format: uuid
+  organizer_id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  description:
+    type: string
+  start_date:
+    type: string
+    format: date
+  end_date:
+    type: string
+    format: date
+  status:
+    $ref: ./EventStatus.yaml
+  guests:
+    type: array
+    items:
+      $ref: ./Guest.yaml
+  services:
+    type: array
+    items:
+      $ref: ./Service.yaml

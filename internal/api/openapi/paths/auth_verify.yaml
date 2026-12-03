@@ -1,0 +1,23 @@
+post:
+  operationId: verifyAccount
+  tags:
+    - Accounts
+  summary: Verify an account with the code received
+  description: The account becomes active.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/VerifyAccountRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/User.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

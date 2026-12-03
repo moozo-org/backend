@@ -1,0 +1,27 @@
+post:
+  operationId: addPaymentMethod
+  tags:
+    - Payments
+  summary: Save a payment method
+  description: Only the Stripe token is stored, never card data.
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AddPaymentMethodRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/PaymentMethod.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

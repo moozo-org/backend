@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../components/parameters/RequestId.yaml
+post:
+  operationId: cancelServiceRequest
+  tags:
+    - Service requests
+  summary: Cancel a request
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServiceRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

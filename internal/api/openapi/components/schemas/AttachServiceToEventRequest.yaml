@@ -1,0 +1,7 @@
+type: object
+required:
+  - event_id
+properties:
+  event_id:
+    type: string
+    format: uuid
