@@ -1,0 +1,58 @@
+get:
+  operationId: listCatalog
+  tags:
+    - Services
+  summary: Browse the catalog of services
+  description: Only validated services are listed.
+  parameters:
+    - name: category
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: search
+      in: query
+      required: false
+      schema:
+        type: string
+    - $ref: ../components/parameters/Page.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServicePage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: createService
+  tags:
+    - Services
+  summary: Create a service
+  description: "The provider must be validated and not suspended. The service starts as pending_validation and is not public until validated. Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../components/schemas/SaveServiceRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

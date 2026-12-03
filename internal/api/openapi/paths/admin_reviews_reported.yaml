@@ -1,0 +1,25 @@
+get:
+  operationId: listReportedReviews
+  tags:
+    - Administration
+  summary: List reported reviews
+  description: "Most reported first, with the report reasons. Requires role: admin."
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ReviewDetailPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

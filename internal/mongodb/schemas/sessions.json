@@ -8,7 +8,7 @@
       "properties": {
         "_id": { "bsonType": "binData", "description": "SHA-256 of the bearer token" },
         "user_id": { "bsonType": "binData" },
-        "role": { "enum": ["planner", "provider", "admin"] },
+        "role": { "enum": ["organizer", "provider", "admin"] },
         "created_at": { "bsonType": "date" },
         "expires_at": { "bsonType": "date" }
       }

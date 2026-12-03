@@ -1,0 +1,23 @@
+type: object
+required:
+  - id
+  - event_id
+  - title
+  - start_time
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  start_time:
+    type: string
+    format: date-time
+  end_time:
+    type: string
+    format: date-time
+  description:
+    type: string

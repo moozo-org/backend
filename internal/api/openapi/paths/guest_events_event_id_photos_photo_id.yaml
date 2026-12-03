@@ -1,0 +1,22 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+  - $ref: ../components/parameters/PhotoId.yaml
+delete:
+  operationId: deletePhoto
+  tags:
+    - Photos
+  summary: Delete a photo
+  description: A guest deletes only their own photos, the organizer any photo of the event.
+  security:
+    - bearerAuth: []
+  responses:
+    "204":
+      description: No content
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

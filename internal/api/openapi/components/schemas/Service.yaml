@@ -1,0 +1,42 @@
+type: object
+required:
+  - id
+  - provider_id
+  - title
+  - description
+  - category
+  - price
+  - location
+  - availability
+  - special_conditions
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  description:
+    type: string
+  category:
+    type: string
+  price:
+    type: number
+  location:
+    type: string
+  images:
+    type: array
+    items:
+      type: string
+      format: uri
+  availability:
+    type: string
+  special_conditions:
+    type: string
+  status:
+    $ref: ./ServiceStatus.yaml
+  refusal_reason:
+    type: string

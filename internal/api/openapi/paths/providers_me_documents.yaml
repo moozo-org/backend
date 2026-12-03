@@ -1,0 +1,29 @@
+post:
+  operationId: uploadProviderDocuments
+  tags:
+    - Services
+  summary: Upload the supporting documents of the provider
+  description: "Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../components/schemas/UploadDocumentsRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/Document.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

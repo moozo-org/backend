@@ -1,0 +1,25 @@
+type: object
+required:
+  - id
+  - event_id
+  - width
+  - length
+  - floor_count
+  - tables
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  width:
+    type: number
+  length:
+    type: number
+  floor_count:
+    type: integer
+  tables:
+    type: array
+    items:
+      $ref: ./Table.yaml

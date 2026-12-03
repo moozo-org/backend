@@ -1,0 +1,5 @@
+type: string
+description: Sort order on the publication date.
+enum:
+  - date_asc
+  - date_desc

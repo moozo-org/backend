@@ -1,0 +1,17 @@
+type: object
+required:
+  - last_name
+  - first_name
+properties:
+  last_name:
+    type: string
+    minLength: 1
+  first_name:
+    type: string
+    minLength: 1
+  email:
+    type: string
+    format: email
+    maxLength: 254
+  phone:
+    type: string

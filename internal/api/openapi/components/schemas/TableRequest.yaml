@@ -1,0 +1,13 @@
+type: object
+required:
+  - shape
+  - capacity
+  - position
+properties:
+  shape:
+    type: string
+  capacity:
+    type: integer
+    minimum: 1
+  position:
+    type: string

@@ -1,0 +1,25 @@
+type: object
+required:
+  - id
+  - user_id
+  - sanction_type
+  - reason
+  - expired
+properties:
+  id:
+    type: string
+    format: uuid
+  user_id:
+    type: string
+    format: uuid
+  sanction_type:
+    type: string
+  duration:
+    $ref: ./BanDuration.yaml
+  end_date:
+    type: string
+    format: date
+  reason:
+    type: string
+  expired:
+    type: boolean

@@ -1,0 +1,38 @@
+type: object
+required:
+  - id
+  - author_id
+  - provider_id
+  - service_id
+  - rating
+  - content
+  - publication_date
+  - status
+  - report_count
+properties:
+  id:
+    type: string
+    format: uuid
+  author_id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+  service_id:
+    type: string
+    format: uuid
+  rating:
+    type: integer
+  content:
+    type: string
+  publication_date:
+    type: string
+    format: date-time
+  status:
+    $ref: ./ReviewStatus.yaml
+  report_count:
+    type: integer
+  restored_at:
+    type: string
+    format: date-time

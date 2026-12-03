@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../components/parameters/ProviderId.yaml
+get:
+  operationId: listProviderHistory
+  tags:
+    - Administration
+  summary: List admin actions on a provider
+  description: "Newest first. Requires role: admin."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/AdminAction.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

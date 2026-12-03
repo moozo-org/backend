@@ -1,0 +1,7 @@
+type: string
+description: State of a request to a provider.
+enum:
+  - pending
+  - accepted
+  - refused
+  - cancelled

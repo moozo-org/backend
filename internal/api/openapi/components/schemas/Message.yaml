@@ -1,0 +1,29 @@
+type: object
+required:
+  - id
+  - conversation_id
+  - sender_id
+  - receiver_id
+  - content
+  - status
+  - date
+properties:
+  id:
+    type: string
+    format: uuid
+  conversation_id:
+    type: string
+    format: uuid
+  sender_id:
+    type: string
+    format: uuid
+  receiver_id:
+    type: string
+    format: uuid
+  content:
+    type: string
+  status:
+    $ref: ./MessageStatus.yaml
+  date:
+    type: string
+    format: date-time

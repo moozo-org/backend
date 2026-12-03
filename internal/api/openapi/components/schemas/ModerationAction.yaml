@@ -1,0 +1,19 @@
+type: object
+required:
+  - id
+  - review_id
+  - admin_id
+  - date
+properties:
+  id:
+    type: string
+    format: uuid
+  review_id:
+    type: string
+    format: uuid
+  admin_id:
+    type: string
+    format: uuid
+  date:
+    type: string
+    format: date-time

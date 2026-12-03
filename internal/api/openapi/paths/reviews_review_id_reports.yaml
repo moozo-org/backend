@@ -1,0 +1,26 @@
+parameters:
+  - $ref: ../components/parameters/ReviewId.yaml
+post:
+  operationId: reportReview
+  tags:
+    - Reviews
+  summary: Report a review
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ReportReviewRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

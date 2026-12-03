@@ -1,0 +1,5 @@
+type: string
+description: "mine: uploaded by me. tagged: photos I appear in (face recognition)."
+enum:
+  - mine
+  - tagged

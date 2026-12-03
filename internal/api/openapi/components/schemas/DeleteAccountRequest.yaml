@@ -1,0 +1,11 @@
+type: object
+description: confirmed must be true.
+required:
+  - confirmed
+properties:
+  confirmed:
+    type: boolean
+  password:
+    type: string
+    format: password
+    maxLength: 72

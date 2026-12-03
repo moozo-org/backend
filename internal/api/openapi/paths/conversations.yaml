@@ -1,0 +1,63 @@
+get:
+  operationId: listConversations
+  tags:
+    - Messaging
+  summary: List my conversations
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: event_id
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: Only the conversations tagged with this event.
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/Conversation.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: createConversation
+  tags:
+    - Messaging
+  summary: Start a conversation with a provider
+  description: "One conversation per organizer and provider pair. Requires role: organizer."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateConversationRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Conversation.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

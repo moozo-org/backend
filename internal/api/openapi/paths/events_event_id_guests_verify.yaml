@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+post:
+  operationId: verifyGuest
+  tags:
+    - Events
+  summary: Confirm a guest identity at the event
+  description: Forbidden when the guest RSVP is not accepted.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/VerifyGuestRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Guest.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

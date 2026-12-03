@@ -1,0 +1,72 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+get:
+  operationId: listPhotos
+  tags:
+    - Photos
+  summary: List event photos
+  description: Newest first, deleted photos excluded.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+    - name: filter
+      in: query
+      required: false
+      schema:
+        $ref: ../components/schemas/PhotoFilter.yaml
+    - name: guest_id
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: "Planner only: photos of one guest."
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/PhotoPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: uploadPhoto
+  tags:
+    - Photos
+  summary: Upload a photo
+  description: Only while the event is active.
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../components/schemas/UploadPhotoRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Photo.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

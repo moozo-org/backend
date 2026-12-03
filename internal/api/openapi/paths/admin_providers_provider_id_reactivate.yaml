@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../components/parameters/ProviderId.yaml
+post:
+  operationId: reactivateProvider
+  tags:
+    - Administration
+  summary: Reactivate a suspended provider
+  description: "Only a suspended provider. Requires role: admin."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Provider.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

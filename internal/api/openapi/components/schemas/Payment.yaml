@@ -1,0 +1,37 @@
+type: object
+required:
+  - id
+  - user_id
+  - event_id
+  - service_id
+  - provider_id
+  - payment_method_id
+  - date
+  - amount
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  user_id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  service_id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+  payment_method_id:
+    type: string
+    format: uuid
+  date:
+    type: string
+    format: date-time
+  amount:
+    type: number
+  status:
+    $ref: ./PaymentStatus.yaml

@@ -35,7 +35,7 @@ func newTestServer(t *testing.T, repo *moozotest.Repository) *generated.Server {
 	return srv
 }
 
-// withUser returns a repository holding one planner with email and password.
+// withUser returns a repository holding one organizer with email and password.
 func withUser(t *testing.T, email, password string) *moozotest.Repository {
 	t.Helper()
 	repo := &moozotest.Repository{}
@@ -43,7 +43,7 @@ func withUser(t *testing.T, email, password string) *moozotest.Repository {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: email, PasswordHash: string(hash), Role: moozo.RolePlanner}
+	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: email, PasswordHash: string(hash), Role: moozo.RoleOrganizer}
 	if err := repo.Register(t.Context(), u); err != nil {
 		t.Fatal(err)
 	}
@@ -97,13 +97,13 @@ func TestRegisterMapsErrors(t *testing.T) {
 		{
 			name: "password over 72 bytes",
 			repo: &moozotest.Repository{},
-			req:  generated.RegisterRequest{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: generated.RegisterRolePlanner},
+			req:  generated.RegisterRequest{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: generated.RegisterRoleOrganizer},
 			want: &generated.RegisterBadRequest{},
 		},
 		{
 			name: "email taken",
 			repo: withUser(t, "jane@example.com", "password123"),
-			req:  generated.RegisterRequest{Email: "jane@example.com", Password: "password123", Role: generated.RegisterRolePlanner},
+			req:  generated.RegisterRequest{Email: "jane@example.com", Password: "password123", Role: generated.RegisterRoleOrganizer},
 			want: &generated.RegisterConflict{},
 		},
 	}
@@ -125,7 +125,7 @@ func TestRegisterRepositoryFailure(t *testing.T) {
 	_, err := newRegisterHandler(&moozotest.Repository{Err: errors.New("boom")}).Register(t.Context(), &generated.RegisterRequest{
 		Email:    "jane@example.com",
 		Password: "password123",
-		Role:     generated.RegisterRolePlanner,
+		Role:     generated.RegisterRoleOrganizer,
 	})
 	if err == nil {
 		t.Fatal("Register() error = nil, want repository error")
@@ -139,13 +139,13 @@ func TestRegisterHTTP(t *testing.T) {
 		body string
 		want int
 	}{
-		{"planner", `{"email":"a@example.com","password":"password123","role":"planner"}`, http.StatusCreated},
-		{"provider", `{"email":"b@example.com","password":"password123","role":"provider"}`, http.StatusCreated},
-		{"admin", `{"email":"c@example.com","password":"password123","role":"admin"}`, http.StatusBadRequest},
-		{"unknown role", `{"email":"d@example.com","password":"password123","role":"root"}`, http.StatusBadRequest},
-		{"missing role", `{"email":"e@example.com","password":"password123"}`, http.StatusBadRequest},
-		{"bad email", `{"email":"nope","password":"password123","role":"planner"}`, http.StatusBadRequest},
-		{"short password", `{"email":"f@example.com","password":"short","role":"planner"}`, http.StatusBadRequest},
+		{"organizer", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"a@example.com","password":"password123","role":"organizer"}`, http.StatusCreated},
+		{"provider", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"b@example.com","password":"password123","role":"provider"}`, http.StatusCreated},
+		{"admin", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"c@example.com","password":"password123","role":"admin"}`, http.StatusBadRequest},
+		{"unknown role", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"d@example.com","password":"password123","role":"root"}`, http.StatusBadRequest},
+		{"missing role", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"e@example.com","password":"password123"}`, http.StatusBadRequest},
+		{"bad email", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"nope","password":"password123","role":"organizer"}`, http.StatusBadRequest},
+		{"short password", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"f@example.com","password":"short","role":"organizer"}`, http.StatusBadRequest},
 	}
 
 	for _, tt := range tests {

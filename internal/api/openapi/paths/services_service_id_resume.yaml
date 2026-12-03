@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: resumeService
+  tags:
+    - Services
+  summary: Resume a paused service
+  description: "Back to validated, without a new admin validation. Requires role: provider."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

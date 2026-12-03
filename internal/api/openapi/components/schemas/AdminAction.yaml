@@ -1,0 +1,22 @@
+type: object
+required:
+  - id
+  - provider_id
+  - admin_id
+  - date
+  - action
+properties:
+  id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+  admin_id:
+    type: string
+    format: uuid
+  date:
+    type: string
+    format: date-time
+  action:
+    type: string

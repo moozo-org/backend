@@ -1,0 +1,17 @@
+type: object
+required:
+  - id
+  - payment_id
+  - message
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  payment_id:
+    type: string
+    format: uuid
+  message:
+    type: string
+  status:
+    $ref: ./DisputeStatus.yaml

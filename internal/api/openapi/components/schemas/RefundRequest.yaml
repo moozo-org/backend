@@ -1,0 +1,11 @@
+type: object
+description: amount is required for a partial refund and cannot exceed the initial payment.
+required:
+  - type
+properties:
+  type:
+    $ref: ./RefundType.yaml
+  amount:
+    type: number
+    minimum: 0
+    description: Greater than 0.

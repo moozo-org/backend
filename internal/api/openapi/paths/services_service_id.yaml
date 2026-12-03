@@ -1,0 +1,71 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+get:
+  operationId: getService
+  tags:
+    - Services
+  summary: Get a service
+  description: Only validated services are visible.
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+put:
+  operationId: updateService
+  tags:
+    - Services
+  summary: Update a service
+  description: "A validated service goes back to pending_validation. A deleted service cannot be modified. Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../components/schemas/SaveServiceRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+delete:
+  operationId: removeService
+  tags:
+    - Services
+  summary: Delete a service
+  description: "Soft delete: status becomes deleted, data is kept. Requires role: provider."
+  security:
+    - bearerAuth: []
+  responses:
+    "204":
+      description: No content
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

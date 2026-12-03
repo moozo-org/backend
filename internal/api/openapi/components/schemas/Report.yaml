@@ -1,0 +1,22 @@
+type: object
+required:
+  - id
+  - review_id
+  - user_id
+  - reason
+  - date
+properties:
+  id:
+    type: string
+    format: uuid
+  review_id:
+    type: string
+    format: uuid
+  user_id:
+    type: string
+    format: uuid
+  reason:
+    type: string
+  date:
+    type: string
+    format: date-time

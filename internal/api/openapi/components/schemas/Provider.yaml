@@ -1,0 +1,15 @@
+type: object
+required:
+  - id
+  - user
+  - moderation_status
+properties:
+  id:
+    type: string
+    format: uuid
+  user:
+    $ref: ./User.yaml
+  moderation_status:
+    $ref: ./ProviderStatus.yaml
+  refusal_reason:
+    type: string

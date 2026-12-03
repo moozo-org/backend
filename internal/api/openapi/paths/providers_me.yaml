@@ -1,0 +1,19 @@
+get:
+  operationId: getMyProvider
+  tags:
+    - Services
+  summary: Get my provider profile and moderation status
+  description: "Requires role: provider."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Provider.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

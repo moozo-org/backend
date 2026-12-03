@@ -1,0 +1,25 @@
+type: object
+required:
+  - id
+  - event_id
+  - name
+  - email
+  - rsvp_status
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  table_id:
+    type: string
+    format: uuid
+  name:
+    type: string
+  email:
+    type: string
+    format: email
+    maxLength: 254
+  rsvp_status:
+    $ref: ./RsvpStatus.yaml

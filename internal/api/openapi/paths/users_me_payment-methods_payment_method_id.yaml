@@ -1,0 +1,23 @@
+parameters:
+  - $ref: ../components/parameters/PaymentMethodId.yaml
+delete:
+  operationId: deletePaymentMethod
+  tags:
+    - Payments
+  summary: Delete a payment method
+  description: Conflict when linked to a payment in progress.
+  security:
+    - bearerAuth: []
+  responses:
+    "204":
+      description: No content
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

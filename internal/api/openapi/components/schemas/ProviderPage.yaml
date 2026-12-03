@@ -1,0 +1,14 @@
+type: object
+required:
+  - items
+  - page
+  - total
+properties:
+  items:
+    type: array
+    items:
+      $ref: ./Provider.yaml
+  page:
+    type: integer
+  total:
+    type: integer

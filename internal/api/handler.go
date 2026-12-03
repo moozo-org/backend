@@ -13,6 +13,9 @@ import (
 )
 
 type Handler struct {
+	// shortcut: routes from the spec not implemented yet answer 501, remove this embed once all are.
+	generated.UnimplementedHandler
+
 	logger     *zap.Logger
 	production bool
 	app        app.Application

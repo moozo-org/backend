@@ -1,0 +1,11 @@
+type: object
+description: event_id optionally tags the conversation with one of the organizer events.
+required:
+  - provider_id
+properties:
+  provider_id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid

@@ -1,0 +1,7 @@
+type: string
+description: Dispute progress.
+enum:
+  - open
+  - in_progress
+  - resolved
+  - closed

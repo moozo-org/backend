@@ -1,0 +1,19 @@
+post:
+  operationId: sendNotification
+  tags:
+    - Messaging
+  summary: Send a notification (internal webhook)
+  description: "Internal webhook between services: it has no authentication in the contract, so it must not be routed publicly."
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SendNotificationRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

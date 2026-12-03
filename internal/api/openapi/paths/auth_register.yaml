@@ -2,7 +2,7 @@ post:
   operationId: register
   summary: Create an account
   description: >
-    Self-service sign-up. Only the planner and provider roles can be requested
+    Self-service sign-up. Only the organizer and provider roles can be requested
     here; admin accounts cannot be created through this route.
   requestBody:
     required: true

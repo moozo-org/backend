@@ -1,0 +1,5 @@
+type: string
+description: Delivery state of a message.
+enum:
+  - sent
+  - read

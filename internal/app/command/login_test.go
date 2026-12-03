@@ -23,7 +23,7 @@ func newJane(t *testing.T, repo *moozotest.Repository) *moozo.User {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: "jane@example.com", PasswordHash: string(hash), Role: moozo.RolePlanner}
+	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: "jane@example.com", PasswordHash: string(hash), Role: moozo.RoleOrganizer}
 	if err := repo.Register(t.Context(), u); err != nil {
 		t.Fatal(err)
 	}
