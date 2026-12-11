@@ -383,20 +383,26 @@ func TestVerifyEmailFlowHTTP(t *testing.T) {
 
 func TestVerifyEmailHTTP(t *testing.T) {
 	cases := map[string]struct {
-		body string
-		want int
+		body    string
+		repoErr error
+		want    int
 	}{
 		"wrong code":    {body: `{"email":"jane@example.com","code":"123456"}`, want: http.StatusBadRequest},
 		"unknown email": {body: `{"email":"eve@example.com","code":"123456"}`, want: http.StatusBadRequest},
 		"short code":    {body: `{"email":"jane@example.com","code":"12345"}`, want: http.StatusBadRequest},
 		"letters":       {body: `{"email":"jane@example.com","code":"12345a"}`, want: http.StatusBadRequest},
 		"missing code":  {body: `{"email":"jane@example.com"}`, want: http.StatusBadRequest},
+		"database outage": {
+			body: `{"email":"jane@example.com","code":"123456"}`, repoErr: errors.New("boom"), want: http.StatusInternalServerError,
+		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			// No code was sent, so no code can be right.
-			srv := newTestServer(t, withUserStatus(t, "jane@example.com", "correct horse", moozo.StatusPending))
+			repo := withUserStatus(t, "jane@example.com", "correct horse", moozo.StatusPending)
+			repo.Err = tc.repoErr
+			srv := newTestServer(t, repo)
 
 			if rec := serve(t, srv, "/auth/verify", tc.body, ""); rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tc.want, rec.Body)
@@ -498,20 +504,27 @@ func TestForgotPasswordHTTP(t *testing.T) {
 
 func TestResetPasswordHTTP(t *testing.T) {
 	cases := map[string]struct {
-		body string
-		want int
+		body    string
+		repoErr error
+		want    int
 	}{
 		"wrong code":         {body: `{"email":"jane@example.com","code":"123456","new_password":"battery staple"}`, want: http.StatusBadRequest},
 		"unknown email":      {body: `{"email":"eve@example.com","code":"123456","new_password":"battery staple"}`, want: http.StatusBadRequest},
 		"short code":         {body: `{"email":"jane@example.com","code":"12345","new_password":"battery staple"}`, want: http.StatusBadRequest},
 		"password too short": {body: `{"email":"jane@example.com","code":"123456","new_password":"short"}`, want: http.StatusBadRequest},
 		"missing password":   {body: `{"email":"jane@example.com","code":"123456"}`, want: http.StatusBadRequest},
+		"database outage": {
+			body:    `{"email":"jane@example.com","code":"123456","new_password":"battery staple"}`,
+			repoErr: errors.New("boom"), want: http.StatusInternalServerError,
+		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			// No code was sent, so no code can be right.
-			srv := newTestServer(t, withUser(t, "jane@example.com", "correct horse"))
+			repo := withUser(t, "jane@example.com", "correct horse")
+			repo.Err = tc.repoErr
+			srv := newTestServer(t, repo)
 
 			if rec := serve(t, srv, "/auth/reset-password", tc.body, ""); rec.Code != tc.want {
 				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tc.want, rec.Body)
