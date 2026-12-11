@@ -24,6 +24,7 @@ func newUser(email string, role moozo.Role) *moozo.User {
 		Email:        email,
 		PasswordHash: "$2a$10$hash",
 		Role:         role,
+		Status:       moozo.StatusPending,
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
@@ -121,23 +122,29 @@ func TestFindUserByEmail(t *testing.T) {
 	}
 }
 
-func TestFindUserByID(t *testing.T) {
+func TestActivateUser(t *testing.T) {
 	repo := newRepository(t)
 	jane := newUser("jane@example.com", moozo.RolePlanner)
 	if err := repo.Register(t.Context(), jane); err != nil {
 		t.Fatal(err)
 	}
 
-	got, err := repo.FindUserByID(t.Context(), jane.ID)
-	if err != nil {
-		t.Fatalf("FindUserByID() error = %v", err)
+	at := jane.UpdatedAt.Add(time.Minute)
+	if err := repo.ActivateUser(t.Context(), jane.ID, at); err != nil {
+		t.Fatalf("ActivateUser() error = %v", err)
 	}
-	if *got != *jane {
-		t.Errorf("found %+v, want %+v", *got, *jane)
+	got, err := repo.FindUserByEmail(t.Context(), jane.Email)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := *jane
+	want.Status, want.UpdatedAt = moozo.StatusActive, at
+	if *got != want {
+		t.Errorf("found %+v, want %+v", *got, want)
 	}
 
-	if _, err := repo.FindUserByID(t.Context(), uuid.Must(uuid.NewV7())); !errors.Is(err, moozo.ErrUserNotFound) {
-		t.Errorf("unknown id: error = %v, want ErrUserNotFound", err)
+	if err := repo.ActivateUser(t.Context(), uuid.Must(uuid.NewV7()), at); !errors.Is(err, moozo.ErrUserNotFound) {
+		t.Errorf("ActivateUser(unknown) error = %v, want %v", err, moozo.ErrUserNotFound)
 	}
 }
 
@@ -163,6 +170,26 @@ func TestUpdatePassword(t *testing.T) {
 	}
 
 	if err := repo.UpdatePassword(t.Context(), uuid.Must(uuid.NewV7()), "$2a$10$new", at); !errors.Is(err, moozo.ErrUserNotFound) {
+		t.Errorf("unknown id: error = %v, want ErrUserNotFound", err)
+	}
+}
+
+func TestFindUserByID(t *testing.T) {
+	repo := newRepository(t)
+	jane := newUser("jane@example.com", moozo.RolePlanner)
+	if err := repo.Register(t.Context(), jane); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := repo.FindUserByID(t.Context(), jane.ID)
+	if err != nil {
+		t.Fatalf("FindUserByID() error = %v", err)
+	}
+	if *got != *jane {
+		t.Errorf("found %+v, want %+v", *got, *jane)
+	}
+
+	if _, err := repo.FindUserByID(t.Context(), uuid.Must(uuid.NewV7())); !errors.Is(err, moozo.ErrUserNotFound) {
 		t.Errorf("unknown id: error = %v, want ErrUserNotFound", err)
 	}
 }
