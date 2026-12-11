@@ -90,6 +90,20 @@ func (r *Repository) ActivateUser(_ context.Context, id uuid.UUID, at time.Time)
 	return moozo.ErrUserNotFound
 }
 
+func (r *Repository) FindUserByID(_ context.Context, id uuid.UUID) (*moozo.User, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.Err != nil {
+		return nil, r.Err
+	}
+	for _, u := range r.users {
+		if u.ID == id {
+			return u, nil
+		}
+	}
+	return nil, moozo.ErrUserNotFound
+}
+
 func (r *Repository) UpdatePassword(_ context.Context, id uuid.UUID, passwordHash string, at time.Time) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -157,6 +171,20 @@ func (r *Repository) DeleteUserSessions(_ context.Context, userID uuid.UUID) err
 	}
 	for hash, s := range r.sessions {
 		if s.UserID == userID {
+			delete(r.sessions, hash)
+		}
+	}
+	return nil
+}
+
+func (r *Repository) DeleteOtherSessions(_ context.Context, userID uuid.UUID, keep moozo.SessionTokenHash) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.Err != nil {
+		return r.Err
+	}
+	for hash, s := range r.sessions {
+		if s.UserID == userID && hash != keep {
 			delete(r.sessions, hash)
 		}
 	}

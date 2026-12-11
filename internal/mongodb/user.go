@@ -64,6 +64,18 @@ func (d userDocument) toUser() (*moozo.User, error) {
 	}, nil
 }
 
+func (r *Repository) FindUserByID(ctx context.Context, id uuid.UUID) (*moozo.User, error) {
+	var d userDocument
+	err := r.users.FindOne(ctx, bson.D{{Key: "_id", Value: uuidID(id)}}).Decode(&d)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, moozo.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return d.toUser()
+}
+
 func (r *Repository) UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string, at time.Time) error {
 	res, err := r.users.UpdateOne(ctx,
 		bson.D{{Key: "_id", Value: uuidID(id)}},

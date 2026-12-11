@@ -89,3 +89,12 @@ func (r *Repository) DeleteUserSessions(ctx context.Context, userID uuid.UUID) e
 	_, err := r.sessions.DeleteMany(ctx, bson.D{{Key: "user_id", Value: uuidID(userID)}})
 	return err
 }
+
+// DeleteOtherSessions uses the user_id index from schemas/sessions.json.
+func (r *Repository) DeleteOtherSessions(ctx context.Context, id uuid.UUID, keep moozo.SessionTokenHash) error {
+	_, err := r.sessions.DeleteMany(ctx, bson.D{
+		{Key: "user_id", Value: uuidID(id)},
+		{Key: "_id", Value: bson.D{{Key: "$ne", Value: tokenHashID(keep)}}},
+	})
+	return err
+}

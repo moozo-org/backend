@@ -17,6 +17,8 @@ paths:
     $ref: "paths/auth_forgot_password.yaml"
   /auth/reset-password:
     $ref: "paths/auth_reset_password.yaml"
+  /auth/change-password:
+    $ref: "paths/auth_change_password.yaml"
 components:
   securitySchemes:
     bearerAuth:

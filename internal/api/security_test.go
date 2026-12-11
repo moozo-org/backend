@@ -91,7 +91,7 @@ func TestHandleBearerAuthChecksRoles(t *testing.T) {
 				t.Fatal(err)
 			}
 			logger, _ := observed()
-			h := NewHandler(logger, false, app.New(repo, repo, repo, &moozotest.Mailer{}))
+			h := NewHandler(logger, false, app.New(repo, repo, repo, repo, &moozotest.Mailer{}))
 
 			ctx, err := h.HandleBearerAuth(t.Context(), "", generated.BearerAuth{Token: token, Roles: tc.allowed})
 			if !errors.Is(err, tc.wantErr) {

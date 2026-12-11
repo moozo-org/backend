@@ -52,4 +52,6 @@ type SessionRepository interface {
 	DeleteSession(ctx context.Context, hash SessionTokenHash) error
 	// DeleteUserSessions deletes every session of userID.
 	DeleteUserSessions(ctx context.Context, userID uuid.UUID) error
+	// DeleteOtherSessions deletes every session of userID except keep.
+	DeleteOtherSessions(ctx context.Context, userID uuid.UUID, keep SessionTokenHash) error
 }

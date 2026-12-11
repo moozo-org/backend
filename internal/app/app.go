@@ -24,6 +24,7 @@ type Commands struct {
 
 	ForgotPassword CommandHandler[command.ForgotPassword, struct{}]
 	ResetPassword  CommandHandler[command.ResetPassword, struct{}]
+	ChangePassword CommandHandler[command.ChangePassword, struct{}]
 }
 
 type Queries struct {
@@ -48,6 +49,7 @@ func New(
 
 			ForgotPassword: command.NewForgotPasswordHandler(users, resetCodes, mailer),
 			ResetPassword:  command.NewResetPasswordHandler(users, sessions, resetCodes),
+			ChangePassword: command.NewChangePasswordHandler(users, sessions),
 		},
 		Queries: Queries{
 			Authenticate: query.NewAuthenticateHandler(sessions),
