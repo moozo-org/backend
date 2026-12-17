@@ -7,7 +7,7 @@ get:
   summary: Get a review file
   description: "Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK
@@ -30,7 +30,7 @@ delete:
   summary: Delete a review permanently
   description: "Irreversible hard delete, logged in the audit journal. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "204":
       description: No content

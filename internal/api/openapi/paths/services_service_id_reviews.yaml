@@ -30,7 +30,7 @@ post:
   summary: Publish a review
   description: "Only by an organizer who paid this service (403 with code purchase_required otherwise), and refused with 403 and code reviews_suspended while the right to publish reviews is suspended. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

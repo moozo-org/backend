@@ -7,7 +7,7 @@ post:
   summary: Refuse a service
   description: "Only a service pending validation. The reason is required. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   requestBody:
     required: true
     content:

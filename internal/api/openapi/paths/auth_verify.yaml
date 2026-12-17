@@ -1,23 +1,19 @@
 post:
-  operationId: verifyAccount
+  operationId: verifyEmail
   tags:
     - Accounts
-  summary: Verify an account with the code received
-  description: "The account becomes active. An unknown email and a wrong or expired code get the same 400. Codes expire after 15 minutes and are invalidated after 5 wrong attempts; requesting a new code invalidates the previous one."
+  summary: Verify an account's email
+  description: "Activates a pending account with the six-digit code emailed at sign-up or by POST /auth/resend-verification. Codes expire after 15 minutes and allow 5 attempts; after that, request a new one. An unknown email and a wrong or expired code get the same 400 with code invalid_code. Verifying an account that is already active succeeds."
   security: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/VerifyAccountRequest.yaml
+          $ref: ../components/schemas/VerifyEmailRequest.yaml
   responses:
-    "200":
-      description: OK
-      content:
-        application/json:
-          schema:
-            $ref: ../components/schemas/User.yaml
+    "204":
+      description: Account active
     "400":
       $ref: ../components/responses/BadRequest.yaml
     "429":

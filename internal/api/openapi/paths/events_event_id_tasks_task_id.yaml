@@ -8,7 +8,7 @@ put:
   summary: Update a task or mark it done
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:
@@ -39,7 +39,7 @@ delete:
   summary: Delete a task
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   responses:
     "204":
       description: No content

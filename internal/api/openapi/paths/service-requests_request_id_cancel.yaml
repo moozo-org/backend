@@ -7,7 +7,7 @@ post:
   summary: Cancel a request
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   responses:
     "200":
       description: OK

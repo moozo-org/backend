@@ -7,7 +7,7 @@ get:
   summary: Get an event
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   responses:
     "200":
       description: OK
@@ -30,7 +30,7 @@ put:
   summary: Update an event
   description: "Only an active event. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

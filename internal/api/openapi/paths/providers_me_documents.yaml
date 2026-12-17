@@ -5,7 +5,7 @@ get:
   summary: List my supporting documents
   description: "Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK
@@ -28,7 +28,7 @@ post:
   summary: Upload the supporting documents of the provider
   description: "Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   requestBody:
     required: true
     content:

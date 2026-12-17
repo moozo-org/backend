@@ -7,7 +7,7 @@ get:
   summary: List the service requests of an event
   description: "Newest first. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   parameters:
     - $ref: ../components/parameters/Page.yaml
     - $ref: ../components/parameters/PageSize.yaml

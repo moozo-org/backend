@@ -7,7 +7,7 @@ post:
   summary: Remove several guests
   description: "All or nothing: 404 when an id is not a guest of the event, and then no guest is removed. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

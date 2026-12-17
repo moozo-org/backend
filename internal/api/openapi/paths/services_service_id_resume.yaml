@@ -7,7 +7,7 @@ post:
   summary: Resume a paused service
   description: "Back to validated, without a new admin validation. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK

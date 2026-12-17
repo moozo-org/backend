@@ -7,7 +7,7 @@ post:
   summary: Accept a request
   description: "Only a pending request. Once accepted, the organizer can pay the service. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK

@@ -5,7 +5,7 @@ get:
   summary: List my events
   description: "Soonest start date first. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   parameters:
     - name: status
       in: query
@@ -36,7 +36,7 @@ post:
   summary: Create an event
   description: "Guests can be added right away, and each id in service_ids opens a pending service request, as POST /events/{event_id}/services/{service_id}/requests does. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

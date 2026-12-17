@@ -7,7 +7,7 @@ get:
   summary: List guests with their RSVP status
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   parameters:
     - $ref: ../components/parameters/Page.yaml
     - $ref: ../components/parameters/PageSize.yaml
@@ -35,7 +35,7 @@ post:
   summary: Add one or several guests
   description: "All or nothing: 409 when an email is already on the guest list or repeated in the request, and then no guest is added. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

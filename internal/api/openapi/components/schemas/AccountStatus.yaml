@@ -1,7 +1,0 @@
-type: string
-description: Account lifecycle.
-enum:
-  - pending
-  - active
-  - banned
-  - deleted

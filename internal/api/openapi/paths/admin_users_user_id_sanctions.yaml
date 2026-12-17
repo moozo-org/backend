@@ -7,7 +7,7 @@ get:
   summary: List the sanctions of a user
   description: "Newest first, expired sanctions are flagged. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK

@@ -5,7 +5,7 @@ get:
   summary: Get my provider profile and moderation status
   description: "Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK

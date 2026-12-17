@@ -25,7 +25,7 @@ put:
   summary: Update a service
   description: "Replaces every field; images are managed with /services/{service_id}/images. A validated service goes back to pending_validation. 409 for a deleted service. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   requestBody:
     required: true
     content:
@@ -58,7 +58,7 @@ delete:
   summary: Delete a service
   description: "Soft delete: status becomes deleted, data is kept. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "204":
       description: No content

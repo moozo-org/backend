@@ -7,7 +7,7 @@ post:
   summary: Refuse a provider
   description: "Only a pending provider. The reason is optional. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   requestBody:
     required: false
     content:

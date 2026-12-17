@@ -7,7 +7,7 @@ get:
   summary: Get the event schedule
   description: "Ordered by start time. For the organizer and the guests of the event (X-Guest-Token)."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
     - guestAuth: []
   responses:
     "200":
@@ -33,7 +33,7 @@ post:
   summary: Add a schedule step
   description: "Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

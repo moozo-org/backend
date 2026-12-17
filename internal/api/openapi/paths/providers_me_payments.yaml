@@ -5,7 +5,7 @@ get:
   summary: List the payments received for my services
   description: "Newest first. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   parameters:
     - $ref: ../components/parameters/Page.yaml
     - $ref: ../components/parameters/PageSize.yaml

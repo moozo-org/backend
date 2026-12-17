@@ -8,7 +8,7 @@ delete:
   summary: Delete a photo
   description: "A guest (X-Guest-Token) deletes only their own photos, the organizer any photo of the event."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
     - guestAuth: []
   responses:
     "204":

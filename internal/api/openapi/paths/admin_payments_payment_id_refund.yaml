@@ -7,7 +7,7 @@ post:
   summary: Refund a payment
   description: "Typically to settle a dispute. 409 unless the payment is completed or partially refunded. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   requestBody:
     required: true
     content:

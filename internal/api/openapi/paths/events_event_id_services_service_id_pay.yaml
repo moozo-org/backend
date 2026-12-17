@@ -8,7 +8,7 @@ post:
   summary: Pay a service for an event
   description: "The amount is the service price. 409 unless the service request is accepted by the provider and not paid yet. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

@@ -7,7 +7,7 @@ post:
   summary: Validate a provider
   description: "Only a pending provider. The provider is notified and the action is logged. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK

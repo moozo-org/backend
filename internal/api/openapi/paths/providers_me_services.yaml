@@ -5,7 +5,7 @@ get:
   summary: List my services, whatever their status
   description: "Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   parameters:
     - name: status
       in: query

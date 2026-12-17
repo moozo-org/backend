@@ -5,7 +5,7 @@ get:
   summary: Count reviews by status
   description: "Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK

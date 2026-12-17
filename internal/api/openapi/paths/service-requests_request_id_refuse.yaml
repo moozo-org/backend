@@ -7,7 +7,7 @@ post:
   summary: Refuse a request
   description: "Only a pending request. The reason is optional. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   requestBody:
     required: false
     content:

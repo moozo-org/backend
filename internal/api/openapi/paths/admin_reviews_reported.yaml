@@ -5,7 +5,7 @@ get:
   summary: List reported reviews
   description: "Most reported first, with the report reasons. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   parameters:
     - $ref: ../components/parameters/Page.yaml
     - $ref: ../components/parameters/PageSize.yaml

@@ -7,7 +7,7 @@ post:
   summary: Refund a payment received
   description: "409 unless the payment is completed or partially refunded. The payment becomes refunded or partially_refunded. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   requestBody:
     required: true
     content:

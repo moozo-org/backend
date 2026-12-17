@@ -7,7 +7,7 @@ get:
   summary: List admin actions on a provider
   description: "Newest first. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK

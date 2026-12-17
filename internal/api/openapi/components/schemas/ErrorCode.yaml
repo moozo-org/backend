@@ -7,6 +7,7 @@ enum:
   - invalid_request
   - invalid_code
   - invalid_credentials
+  - account_not_verified
   - unauthenticated
   - forbidden
   - purchase_required

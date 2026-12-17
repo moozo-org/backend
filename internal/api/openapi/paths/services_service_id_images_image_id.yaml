@@ -8,7 +8,7 @@ delete:
   summary: Remove an image from a service
   description: "Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK

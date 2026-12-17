@@ -7,7 +7,7 @@ get:
   summary: Get the room plan
   description: "For the organizer, and read-only for guests (X-Guest-Token) when the seating plan option is enabled."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
     - guestAuth: []
   responses:
     "200":
@@ -31,7 +31,7 @@ post:
   summary: Create the room plan
   description: "One room plan per event. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:
@@ -64,7 +64,7 @@ put:
   summary: Update the room plan and its tables
   description: "Tables sent with an id are updated, tables without one are created, and tables left out are removed (their guests lose their table). Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

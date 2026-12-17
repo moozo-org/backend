@@ -7,7 +7,7 @@ post:
   summary: Send RSVP requests
   description: "Sent through the channel chosen in the event settings (send_mode); a guest without a phone gets the email only. Sets each targeted guest to pending. 409 with code rsvp_disabled when RSVP is disabled in the event settings. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   requestBody:
     required: true
     content:

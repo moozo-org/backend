@@ -8,7 +8,7 @@ post:
   summary: Request a service for an event
   description: "The only way a service gets linked to an event. Created as pending and the provider is notified. 409 when the event already has a pending or accepted request for this service. Requires role: organizer."
   security:
-    - bearerAuth: []
+    - bearerAuth: [organizer]
   responses:
     "201":
       description: Created

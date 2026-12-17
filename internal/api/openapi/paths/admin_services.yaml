@@ -5,7 +5,7 @@ get:
   summary: List services
   description: "Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   parameters:
     - name: status
       in: query

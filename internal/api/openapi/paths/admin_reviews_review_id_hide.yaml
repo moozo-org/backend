@@ -7,7 +7,7 @@ post:
   summary: Hide a review
   description: "Only a published or reported review. Requires role: admin."
   security:
-    - bearerAuth: []
+    - bearerAuth: [admin]
   responses:
     "200":
       description: OK

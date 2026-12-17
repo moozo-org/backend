@@ -7,7 +7,7 @@ post:
   summary: Pause a service
   description: "Status becomes paused and the service is no longer public. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   responses:
     "200":
       description: OK

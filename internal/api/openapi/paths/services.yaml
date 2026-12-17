@@ -36,7 +36,7 @@ post:
   summary: Create a service
   description: "The provider must be validated and not suspended. The service starts as pending_validation and is not public until validated. Images are added afterwards with POST /services/{service_id}/images. Requires role: provider."
   security:
-    - bearerAuth: []
+    - bearerAuth: [provider]
   requestBody:
     required: true
     content:
