@@ -47,7 +47,7 @@ func TestNewErrorSecurityFailures(t *testing.T) {
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			logger, logs := observed()
-			h := NewHandler(logger, true, app.New(&moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Mailer{}))
+			h := NewHandler(logger, true, app.New(&moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Mailer{}))
 
 			got := h.NewError(t.Context(), tc.err)
 			if got.StatusCode != tc.wantCode {
@@ -107,7 +107,7 @@ func TestHandleBearerAuthChecksRoles(t *testing.T) {
 				t.Fatal(err)
 			}
 			logger, _ := observed()
-			h := NewHandler(logger, false, app.New(repo, repo, repo, repo, &moozotest.Mailer{}))
+			h := NewHandler(logger, false, app.New(repo, repo, repo, repo, repo, &moozotest.Mailer{}))
 
 			ctx, err := h.HandleBearerAuth(t.Context(), "", generated.BearerAuth{Token: token, Roles: tc.allowed})
 			if !errors.Is(err, tc.wantErr) {

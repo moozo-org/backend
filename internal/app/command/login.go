@@ -56,7 +56,7 @@ var dummyHash = sync.OnceValue(func() []byte {
 })
 
 func (h LoginHandler) Execute(ctx context.Context, cmd Login) (*LoginResult, error) {
-	u, err := h.users.FindUserByEmail(ctx, normalizeEmail(cmd.Email))
+	u, err := findUserByEmail(ctx, h.users, cmd.Email)
 	if errors.Is(err, moozo.ErrUserNotFound) {
 		_ = bcrypt.CompareHashAndPassword(dummyHash(), []byte(cmd.Password))
 		return nil, ErrInvalidCredentials

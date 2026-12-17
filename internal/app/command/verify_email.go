@@ -35,7 +35,7 @@ func NewVerifyEmailHandler(users moozo.UserRepository, codes moozo.VerificationC
 // is already active succeeds, so a retried request is harmless; register
 // already reveals which emails have accounts.
 func (h VerifyEmailHandler) Execute(ctx context.Context, cmd VerifyEmail) (struct{}, error) {
-	u, err := h.users.FindUserByEmail(ctx, normalizeEmail(cmd.Email))
+	u, err := findUserByEmail(ctx, h.users, cmd.Email)
 	if errors.Is(err, moozo.ErrUserNotFound) {
 		return struct{}{}, ErrInvalidVerificationCode
 	}

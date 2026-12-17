@@ -62,3 +62,27 @@ func TestBrevoSendCode(t *testing.T) {
 		})
 	}
 }
+
+func TestBrevoSendSignupAttempt(t *testing.T) {
+	var got brevo.Email
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+			t.Errorf("decode body: %v", err)
+		}
+		w.WriteHeader(http.StatusCreated)
+	}))
+	t.Cleanup(srv.Close)
+	b := NewBrevo(brevo.NewClient("test-key", brevo.WithBaseURL(srv.URL)), "noreply@moozo.test", "Moozo")
+
+	if err := b.SendSignupAttempt(t.Context(), "jane@example.com"); err != nil {
+		t.Fatalf("send error = %v", err)
+	}
+	if len(got.To) != 1 || got.To[0].Email != "jane@example.com" || got.Subject == "" {
+		t.Errorf("email = %+v, want a notice to jane@example.com", got)
+	}
+	for kind, content := range map[string]string{"text": got.TextContent, "html": got.HTMLContent} {
+		if !strings.Contains(content, "already has one") {
+			t.Errorf("%s content %q does not explain the notice", kind, content)
+		}
+	}
+}

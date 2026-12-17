@@ -56,6 +56,21 @@ func (b *Brevo) SendPasswordResetCode(ctx context.Context, email, code string) e
 		"If you did not ask to reset your password, ignore this email; your password stays the same.")
 }
 
+// signupAttemptText is the body of the signup attempt notice. It carries no
+// link or code, so forwarding it is harmless.
+const signupAttemptText = "Someone tried to create a Moozo account with this email address, which already has one. " +
+	"If it was you, log in, or reset your password if you forgot it. Otherwise, ignore this email: nothing changed on your account."
+
+func (b *Brevo) SendSignupAttempt(ctx context.Context, email string) error {
+	return b.client.SendEmail(ctx, brevo.Email{
+		Sender:      b.sender,
+		To:          []brevo.Contact{{Email: email}},
+		Subject:     "Sign-up attempt on your Moozo account",
+		TextContent: signupAttemptText,
+		HTMLContent: "<p>" + template.HTMLEscapeString(signupAttemptText) + "</p>",
+	})
+}
+
 // sendCode emails code with intro before it, then how long it lasts and
 // ignore.
 func (b *Brevo) sendCode(ctx context.Context, email, code string, lifetime time.Duration, subject, intro, ignore string) error {

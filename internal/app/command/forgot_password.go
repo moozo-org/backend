@@ -30,7 +30,7 @@ func NewForgotPasswordHandler(users moozo.UserRepository, codes moozo.PasswordRe
 // succeeds, sending nothing, for an unknown email or within ResendCooldown of
 // the last code, so the response reveals nothing and cannot flood an inbox.
 func (h ForgotPasswordHandler) Execute(ctx context.Context, cmd ForgotPassword) (struct{}, error) {
-	u, err := h.users.FindUserByEmail(ctx, normalizeEmail(cmd.Email))
+	u, err := findUserByEmail(ctx, h.users, cmd.Email)
 	if errors.Is(err, moozo.ErrUserNotFound) {
 		return struct{}{}, nil
 	}

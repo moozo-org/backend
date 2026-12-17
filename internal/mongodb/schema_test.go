@@ -62,6 +62,7 @@ func TestSchemasMatchDocuments(t *testing.T) {
 		SessionsCollectionName:           reflect.TypeFor[sessionDocument](),
 		VerificationCodesCollectionName:  reflect.TypeFor[verificationCodeDocument](),
 		PasswordResetCodesCollectionName: reflect.TypeFor[verificationCodeDocument](),
+		RateLimitsCollectionName:         reflect.TypeFor[rateLimitDocument](),
 	}
 
 	for collection, doc := range cases {
@@ -138,5 +139,16 @@ func TestExpiringSchemas(t *testing.T) {
 				t.Errorf("indexes = %+v, want a TTL index on expires_at with expireAfterSeconds 0", coll.Indexes)
 			}
 		})
+	}
+}
+
+// Counters are deleted by MongoDB once their window is over.
+func TestRateLimitsSchema(t *testing.T) {
+	coll, _ := loadSchema(t, RateLimitsCollectionName)
+	if !slices.ContainsFunc(coll.Indexes, func(idx schemas.Index) bool {
+		return len(idx.Key) == 1 && idx.Key[0].Key == "expires_at" &&
+			idx.ExpireAfterSeconds != nil && *idx.ExpireAfterSeconds == 0
+	}) {
+		t.Errorf("indexes = %+v, want a TTL index on expires_at", coll.Indexes)
 	}
 }

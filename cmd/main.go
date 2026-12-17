@@ -70,7 +70,7 @@ func run(cfg Config, logger *zap.Logger) error {
 		return err
 	}
 
-	handler := api.NewHandler(logger, cfg.Production, app.New(repo, repo, repo, repo, mailer))
+	handler := api.NewHandler(logger, cfg.Production, app.New(repo, repo, repo, repo, repo, mailer))
 
 	srv, err := generated.NewServer(handler, handler,
 		generated.WithErrorHandler(api.ErrorHandler(logger, cfg.Production)),
@@ -85,7 +85,7 @@ func run(cfg Config, logger *zap.Logger) error {
 		mux.HandleFunc("GET /docs", handler.ServeDocs)
 		mux.HandleFunc("GET /docs/openapi.yaml", handler.ServeSpec)
 	}
-	mux.Handle("/", srv)
+	mux.Handle("/", api.RateLimit(srv, repo, api.RateLimits, api.ClientIP(cfg.TrustedProxies), logger, cfg.Production))
 
 	httpSrv := &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.Port),
@@ -149,4 +149,8 @@ type Config struct {
 	BrevoAPIKey   string `envconfig:"BREVO_API_KEY"`
 	MailFromEmail string `envconfig:"MAIL_FROM_EMAIL"`
 	MailFromName  string `envconfig:"MAIL_FROM_NAME" default:"Moozo"`
+
+	// TrustedProxies is how many reverse proxies in front of the API append
+	// to X-Forwarded-For; see api.ClientIP. 0 trusts no header.
+	TrustedProxies int `envconfig:"TRUSTED_PROXIES" default:"0"`
 }

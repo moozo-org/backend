@@ -23,7 +23,7 @@ func observed() (*zap.Logger, *observer.ObservedLogs) {
 
 func newTestHandler(production bool) *Handler {
 	logger, _ := observed()
-	return NewHandler(logger, production, app.New(&moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Mailer{}))
+	return NewHandler(logger, production, app.New(&moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Repository{}, &moozotest.Mailer{}))
 }
 
 func TestErrorHandlerHidesDetailFromClient(t *testing.T) {
@@ -119,11 +119,9 @@ func TestErrorResponsesCarryCode(t *testing.T) {
 		want       generated.ErrorCode
 	}{
 		"wrong password": {"/auth/login", `{"email":"jane@example.com","password":"wrong horse"}`, generated.ErrorCodeInvalidCredentials},
-		"email taken": {"/auth/register",
-			`{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"jane@example.com","password":"password123","role":"organizer"}`,
-			generated.ErrorCodeEmailTaken},
-		"invalid body": {"/auth/login", `{"email":"jane"}`, generated.ErrorCodeInvalidRequest},
-		"no token":     {"/auth/logout", "", generated.ErrorCodeUnauthenticated},
+		"invalid code":   {"/auth/verify", `{"email":"eve@example.com","code":"123456"}`, generated.ErrorCodeInvalidCode},
+		"invalid body":   {"/auth/login", `{"email":"jane"}`, generated.ErrorCodeInvalidRequest},
+		"no token":       {"/auth/logout", "", generated.ErrorCodeUnauthenticated},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

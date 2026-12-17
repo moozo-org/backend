@@ -1,0 +1,22 @@
+{
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "title": "RateLimit",
+      "required": ["_id", "count", "expires_at"],
+      "additionalProperties": false,
+      "properties": {
+        "_id": { "bsonType": "string", "description": "key@window start (Unix seconds)" },
+        "count": { "bsonType": "int", "minimum": 1 },
+        "expires_at": { "bsonType": "date", "description": "end of the window" }
+      }
+    }
+  },
+  "indexes": [
+    {
+      "key": { "expires_at": 1 },
+      "name": "expires_at_ttl",
+      "expireAfterSeconds": 0
+    }
+  ]
+}

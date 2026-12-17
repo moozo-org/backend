@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -32,7 +31,7 @@ func newTestServer(t *testing.T, repo *moozotest.Repository) *generated.Server {
 func newTestServerWithMailer(t *testing.T, repo *moozotest.Repository, mailer *moozotest.Mailer) *generated.Server {
 	t.Helper()
 	logger, _ := observed()
-	h := NewHandler(logger, false, app.New(repo, repo, repo, repo, mailer))
+	h := NewHandler(logger, false, app.New(repo, repo, repo, repo, repo, mailer))
 	srv, err := generated.NewServer(h, h, generated.WithErrorHandler(ErrorHandler(logger, false)))
 	if err != nil {
 		t.Fatalf("NewServer() error = %v", err)
@@ -63,33 +62,7 @@ func withUserStatus(t *testing.T, email, password string, status moozo.Status) *
 
 func newRegisterHandler(repo *moozotest.Repository) *Handler {
 	logger, _ := observed()
-	return NewHandler(logger, false, app.New(repo, repo, repo, repo, &moozotest.Mailer{}))
-}
-
-func TestRegisterReturnsCreatedUser(t *testing.T) {
-	repo := &moozotest.Repository{}
-	res, err := newRegisterHandler(repo).Register(t.Context(), &generated.RegisterRequest{
-		Email:    "Jane@Example.com",
-		Password: "correct horse",
-		Role:     generated.RegisterRoleProvider,
-	})
-	if err != nil {
-		t.Fatalf("Register() error = %v", err)
-	}
-
-	got, ok := res.(*generated.User)
-	if !ok {
-		t.Fatalf("response = %T, want *generated.User", res)
-	}
-	users := repo.Users()
-	if len(users) != 1 {
-		t.Fatalf("registered %d users, want 1", len(users))
-	}
-	stored := users[0]
-	if got.ID != stored.ID || got.Email != stored.Email || string(got.Role) != string(stored.Role) ||
-		got.Status != generated.UserStatusPending {
-		t.Errorf("response %+v does not match stored user %+v", got, stored)
-	}
+	return NewHandler(logger, false, app.New(repo, repo, repo, repo, repo, &moozotest.Mailer{}))
 }
 
 func TestRegisterMapsErrors(t *testing.T) {
@@ -100,23 +73,30 @@ func TestRegisterMapsErrors(t *testing.T) {
 		want any
 	}{
 		{
+			name: "registered",
+			repo: &moozotest.Repository{},
+			req:  generated.RegisterRequest{Email: "jane@example.com", Password: "password123", Role: generated.RegisterRoleProvider},
+			want: &generated.RegisterAccepted{},
+		},
+		// Same answer as a new email, so sign-up does not reveal accounts.
+		{
+			name: "email taken",
+			repo: withUser(t, "jane@example.com", "password123"),
+			req:  generated.RegisterRequest{Email: "jane@example.com", Password: "password123", Role: generated.RegisterRoleOrganizer},
+			want: &generated.RegisterAccepted{},
+		},
+		{
 			// Bypasses the spec's enum, which normally rejects admin first.
 			name: "admin role",
 			repo: &moozotest.Repository{},
 			req:  generated.RegisterRequest{Email: "eve@example.com", Password: "password123", Role: generated.RegisterRole(moozo.RoleAdmin)},
-			want: &generated.RegisterBadRequest{},
+			want: &generated.Error{},
 		},
 		{
 			name: "password over 72 bytes",
 			repo: &moozotest.Repository{},
 			req:  generated.RegisterRequest{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: generated.RegisterRoleOrganizer},
-			want: &generated.RegisterBadRequest{},
-		},
-		{
-			name: "email taken",
-			repo: withUser(t, "jane@example.com", "password123"),
-			req:  generated.RegisterRequest{Email: "jane@example.com", Password: "password123", Role: generated.RegisterRoleOrganizer},
-			want: &generated.RegisterConflict{},
+			want: &generated.Error{},
 		},
 	}
 
@@ -133,11 +113,11 @@ func TestRegisterMapsErrors(t *testing.T) {
 	}
 }
 
-// The account exists, so the response is the same 201 as a sent email.
+// A failed email gets the same 202 as a sent one, and is logged.
 func TestRegisterMailFailure(t *testing.T) {
 	repo := &moozotest.Repository{}
 	logger, logs := observed()
-	h := NewHandler(logger, false, app.New(repo, repo, repo, repo, &moozotest.Mailer{Err: errors.New("boom")}))
+	h := NewHandler(logger, false, app.New(repo, repo, repo, repo, repo, &moozotest.Mailer{Err: errors.New("boom")}))
 
 	res, err := h.Register(t.Context(), &generated.RegisterRequest{
 		Email:    "jane@example.com",
@@ -147,10 +127,10 @@ func TestRegisterMailFailure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
-	if _, ok := res.(*generated.User); !ok {
-		t.Fatalf("response = %T, want *generated.User", res)
+	if _, ok := res.(*generated.RegisterAccepted); !ok {
+		t.Fatalf("response = %T, want *generated.RegisterAccepted", res)
 	}
-	if logs.FilterMessage("registered user without verification email").Len() != 1 {
+	if logs.FilterMessage("sign-up email not sent").Len() != 1 {
 		t.Error("mail failure not logged")
 	}
 }
@@ -173,8 +153,8 @@ func TestRegisterHTTP(t *testing.T) {
 		body string
 		want int
 	}{
-		{"organizer", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"a@example.com","password":"password123","role":"organizer"}`, http.StatusCreated},
-		{"provider", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"b@example.com","password":"password123","role":"provider"}`, http.StatusCreated},
+		{"organizer", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"a@example.com","password":"password123","role":"organizer"}`, http.StatusAccepted},
+		{"provider", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"b@example.com","password":"password123","role":"provider"}`, http.StatusAccepted},
 		{"admin", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"c@example.com","password":"password123","role":"admin"}`, http.StatusBadRequest},
 		{"unknown role", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"d@example.com","password":"password123","role":"root"}`, http.StatusBadRequest},
 		{"missing role", `{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"e@example.com","password":"password123"}`, http.StatusBadRequest},
@@ -195,18 +175,8 @@ func TestRegisterHTTP(t *testing.T) {
 			if rec.Code != tt.want {
 				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tt.want, rec.Body)
 			}
-			if tt.want != http.StatusCreated {
-				if len(repo.Users()) != 0 {
-					t.Error("rejected request was registered")
-				}
-				return
-			}
-			var body map[string]any
-			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
-				t.Fatalf("decode body: %v", err)
-			}
-			if _, leaked := body["password_hash"]; leaked {
-				t.Error("response leaks password_hash")
+			if registered := len(repo.Users()) == 1; registered != (tt.want == http.StatusAccepted) {
+				t.Errorf("registered = %v", registered)
 			}
 		})
 	}
@@ -363,7 +333,7 @@ func TestVerifyEmailFlowHTTP(t *testing.T) {
 	mailer := &moozotest.Mailer{}
 	srv := newTestServerWithMailer(t, repo, mailer)
 
-	if rec := serve(t, srv, "/auth/register", janeRegister, ""); rec.Code != http.StatusCreated {
+	if rec := serve(t, srv, "/auth/register", janeRegister, ""); rec.Code != http.StatusAccepted {
 		t.Fatalf("register: status = %d; body = %s", rec.Code, rec.Body)
 	}
 	if rec := serve(t, srv, "/auth/login", janeLogin, ""); rec.Code != http.StatusForbidden {

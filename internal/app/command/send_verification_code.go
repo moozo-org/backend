@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -35,4 +36,17 @@ func (s sendVerificationCode) send(ctx context.Context, u *moozo.User) error {
 		return fmt.Errorf("send verification code: %w", err)
 	}
 	return nil
+}
+
+// resend sends u a new code unless the last one is less than ResendCooldown
+// old, so repeated requests cannot flood an inbox.
+func (s sendVerificationCode) resend(ctx context.Context, u *moozo.User) error {
+	c, err := s.codes.FindVerificationCode(ctx, u.ID)
+	switch {
+	case err == nil && time.Since(c.CreatedAt) < ResendCooldown:
+		return nil
+	case err != nil && !errors.Is(err, moozo.ErrVerificationCodeNotFound):
+		return fmt.Errorf("find verification code: %w", err)
+	}
+	return s.send(ctx, u)
 }

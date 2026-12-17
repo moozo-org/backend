@@ -64,4 +64,8 @@ type VerificationCodeRepository interface {
 type Mailer interface {
 	SendVerificationCode(ctx context.Context, email, code string) error
 	SendPasswordResetCode(ctx context.Context, email, code string) error
+	// SendSignupAttempt tells the owner of an active account that someone
+	// tried to sign up with their email, so sign-up can answer the same
+	// whether or not the email is taken.
+	SendSignupAttempt(ctx context.Context, email string) error
 }
