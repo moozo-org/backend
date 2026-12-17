@@ -35,7 +35,7 @@ func tokenHashID(h moozo.SessionTokenHash) bson.Binary {
 func newSessionDocument(s *moozo.Session) sessionDocument {
 	return sessionDocument{
 		TokenHash: tokenHashID(s.TokenHash),
-		UserID:    userID(s.UserID),
+		UserID:    uuidID(s.UserID),
 		Role:      string(s.Role),
 		CreatedAt: s.CreatedAt,
 		ExpiresAt: s.ExpiresAt,
@@ -84,10 +84,16 @@ func (r *Repository) DeleteSession(ctx context.Context, hash moozo.SessionTokenH
 	return err
 }
 
+// DeleteUserSessions uses the user_id index from schemas/sessions.json.
+func (r *Repository) DeleteUserSessions(ctx context.Context, userID uuid.UUID) error {
+	_, err := r.sessions.DeleteMany(ctx, bson.D{{Key: "user_id", Value: uuidID(userID)}})
+	return err
+}
+
 // DeleteOtherSessions uses the user_id index from schemas/sessions.json.
 func (r *Repository) DeleteOtherSessions(ctx context.Context, id uuid.UUID, keep moozo.SessionTokenHash) error {
 	_, err := r.sessions.DeleteMany(ctx, bson.D{
-		{Key: "user_id", Value: userID(id)},
+		{Key: "user_id", Value: uuidID(id)},
 		{Key: "_id", Value: bson.D{{Key: "$ne", Value: tokenHashID(keep)}}},
 	})
 	return err

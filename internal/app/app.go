@@ -15,9 +15,15 @@ type Application struct {
 }
 
 type Commands struct {
-	RegisterUser   CommandHandler[command.RegisterUser, *moozo.User]
-	Login          CommandHandler[command.Login, *command.LoginResult]
-	Logout         CommandHandler[command.Logout, struct{}]
+	RegisterUser CommandHandler[command.RegisterUser, *moozo.User]
+	Login        CommandHandler[command.Login, *command.LoginResult]
+	Logout       CommandHandler[command.Logout, struct{}]
+
+	VerifyEmail        CommandHandler[command.VerifyEmail, struct{}]
+	ResendVerification CommandHandler[command.ResendVerification, struct{}]
+
+	ForgotPassword CommandHandler[command.ForgotPassword, struct{}]
+	ResetPassword  CommandHandler[command.ResetPassword, struct{}]
 	ChangePassword CommandHandler[command.ChangePassword, struct{}]
 }
 
@@ -25,12 +31,24 @@ type Queries struct {
 	Authenticate QueryHandler[query.Authenticate, *moozo.Session]
 }
 
-func New(users moozo.UserRepository, sessions moozo.SessionRepository) Application {
+func New(
+	users moozo.UserRepository,
+	sessions moozo.SessionRepository,
+	codes moozo.VerificationCodeRepository,
+	resetCodes moozo.PasswordResetCodeRepository,
+	mailer moozo.Mailer,
+) Application {
 	return Application{
 		Commands: Commands{
-			RegisterUser:   command.NewRegisterUserHandler(users),
-			Login:          command.NewLoginHandler(users, sessions),
-			Logout:         command.NewLogoutHandler(sessions),
+			RegisterUser: command.NewRegisterUserHandler(users, codes, mailer),
+			Login:        command.NewLoginHandler(users, sessions),
+			Logout:       command.NewLogoutHandler(sessions),
+
+			VerifyEmail:        command.NewVerifyEmailHandler(users, codes),
+			ResendVerification: command.NewResendVerificationHandler(users, codes, mailer),
+
+			ForgotPassword: command.NewForgotPasswordHandler(users, resetCodes, mailer),
+			ResetPassword:  command.NewResetPasswordHandler(users, sessions, resetCodes),
 			ChangePassword: command.NewChangePasswordHandler(users, sessions),
 		},
 		Queries: Queries{
