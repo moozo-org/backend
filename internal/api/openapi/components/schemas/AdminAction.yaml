@@ -12,6 +12,7 @@ properties:
   provider_id:
     type: string
     format: uuid
+    description: Provider.id.
   admin_id:
     type: string
     format: uuid
@@ -19,4 +20,4 @@ properties:
     type: string
     format: date-time
   action:
-    type: string
+    $ref: ./AdminActionType.yaml

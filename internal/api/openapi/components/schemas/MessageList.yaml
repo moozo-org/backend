@@ -1,0 +1,11 @@
+type: object
+description: next_cursor is absent on the last page.
+required:
+  - items
+properties:
+  items:
+    type: array
+    items:
+      $ref: ./Message.yaml
+  next_cursor:
+    type: string

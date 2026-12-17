@@ -9,3 +9,12 @@ properties:
     maxLength: 254
   rsvp_status:
     $ref: ./RsvpStatus.yaml
+  phone:
+    type: string
+    description: E.164, such as +33612345678. Needed for SMS.
+  table_id:
+    type:
+      - string
+      - "null"
+    format: uuid
+    description: A table of the event's room plan; null removes the guest from their table.

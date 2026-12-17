@@ -1,9 +1,13 @@
 type: object
 required:
+  - code
   - error_message
 properties:
+  code:
+    $ref: ./ErrorCode.yaml
   error_message:
     type: string
+    description: Human-readable; do not parse it, use code.
     example: Internal Server Error
   debug:
     type: string

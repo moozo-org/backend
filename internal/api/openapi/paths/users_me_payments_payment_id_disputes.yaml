@@ -1,11 +1,34 @@
 parameters:
   - $ref: ../components/parameters/PaymentId.yaml
+get:
+  operationId: listDisputes
+  tags:
+    - Payments
+  summary: List the disputes of a payment
+  description: "Newest first."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/Dispute.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
 post:
   operationId: openDispute
   tags:
     - Payments
   summary: Open a dispute
-  description: Only on a completed payment, one active dispute per payment.
+  description: "409 unless the payment is completed and has no active dispute."
   security:
     - bearerAuth: []
   requestBody:
@@ -25,11 +48,13 @@ post:
       $ref: ../components/responses/BadRequest.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     "409":
       $ref: ../components/responses/Conflict.yaml
+    "413":
+      $ref: ../components/responses/PayloadTooLarge.yaml
+    "415":
+      $ref: ../components/responses/UnsupportedMediaType.yaml
     default:
       $ref: ../components/responses/Error.yaml

@@ -4,11 +4,8 @@ required:
   - provider_id
   - title
   - description
-  - category
-  - price
-  - location
+  - images
   - availability
-  - special_conditions
   - status
 properties:
   id:
@@ -17,23 +14,30 @@ properties:
   provider_id:
     type: string
     format: uuid
+    description: Provider.id.
   title:
     type: string
   description:
     type: string
-  category:
-    type: string
-  price:
-    type: number
-  location:
-    type: string
   images:
     type: array
     items:
-      type: string
-      format: uri
-  availability:
+      $ref: ./ServiceImage.yaml
+  category:
     type: string
+  price:
+    type: integer
+    format: int64
+    minimum: 0
+    description: In the currency's minor unit (cents for EUR). Absent means on quote.
+  currency:
+    $ref: ./Currency.yaml
+  location:
+    type: string
+  availability:
+    type: array
+    items:
+      $ref: ./AvailabilityPeriod.yaml
   special_conditions:
     type: string
   status:

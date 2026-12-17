@@ -10,3 +10,6 @@ properties:
     type: string
     format: email
     maxLength: 254
+  phone:
+    type: string
+    description: E.164, such as +33612345678. Needed for SMS.

@@ -1,0 +1,30 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+post:
+  operationId: createGuestSession
+  tags:
+    - Events
+  summary: Exchange an access code for a guest session
+  description: "Returns the token to send as the X-Guest-Token header on the routes guests use (photos, room plan, schedule). The token is valid for this event only. An email that is not an accepted guest and a wrong or expired code get the same 400."
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateGuestSessionRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/GuestSession.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

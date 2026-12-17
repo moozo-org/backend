@@ -3,6 +3,8 @@ post:
   tags:
     - Accounts
   summary: Send a new verification code
+  description: "Always 204, whether or not the email belongs to a pending account, so the route does not reveal which emails are registered. Codes expire after 15 minutes and are invalidated after 5 wrong attempts; requesting a new code invalidates the previous one."
+  security: []
   requestBody:
     required: true
     content:
@@ -14,7 +16,7 @@ post:
       description: No content
     "400":
       $ref: ../components/responses/BadRequest.yaml
-    "404":
-      $ref: ../components/responses/NotFound.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
     default:
       $ref: ../components/responses/Error.yaml

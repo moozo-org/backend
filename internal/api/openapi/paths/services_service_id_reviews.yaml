@@ -5,8 +5,11 @@ get:
   tags:
     - Reviews
   summary: List the published reviews of a service
+  description: "Newest first."
+  security: []
   parameters:
     - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK
@@ -25,7 +28,7 @@ post:
   tags:
     - Reviews
   summary: Publish a review
-  description: Refused with 403 and an explicit message while the right to publish reviews is suspended.
+  description: "Only by an organizer who paid this service (403 with code purchase_required otherwise), and refused with 403 and code reviews_suspended while the right to publish reviews is suspended. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:

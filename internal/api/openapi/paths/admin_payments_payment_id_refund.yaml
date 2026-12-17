@@ -1,11 +1,11 @@
 parameters:
   - $ref: ../components/parameters/PaymentId.yaml
 post:
-  operationId: refundPayment
+  operationId: adminRefundPayment
   tags:
-    - Payments
+    - Administration
   summary: Refund a payment
-  description: Only a completed payment. The payment becomes refunded or partially_refunded.
+  description: "Typically to settle a dispute. 409 unless the payment is completed or partially refunded. Requires role: admin."
   security:
     - bearerAuth: []
   requestBody:
@@ -29,5 +29,7 @@ post:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
     default:
       $ref: ../components/responses/Error.yaml

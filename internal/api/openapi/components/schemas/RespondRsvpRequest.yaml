@@ -7,4 +7,4 @@ properties:
     type: string
     minLength: 1
   status:
-    $ref: ./RsvpStatus.yaml
+    $ref: ./RsvpAnswer.yaml

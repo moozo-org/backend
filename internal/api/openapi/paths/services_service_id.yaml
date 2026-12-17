@@ -5,7 +5,8 @@ get:
   tags:
     - Services
   summary: Get a service
-  description: Only validated services are visible.
+  description: "Validated services are visible to anyone, the provider also sees their own services whatever their status."
+  security: []
   responses:
     "200":
       description: OK
@@ -22,13 +23,13 @@ put:
   tags:
     - Services
   summary: Update a service
-  description: "A validated service goes back to pending_validation. A deleted service cannot be modified. Requires role: provider."
+  description: "Replaces every field; images are managed with /services/{service_id}/images. A validated service goes back to pending_validation. 409 for a deleted service. Requires role: provider."
   security:
     - bearerAuth: []
   requestBody:
     required: true
     content:
-      multipart/form-data:
+      application/json:
         schema:
           $ref: ../components/schemas/SaveServiceRequest.yaml
   responses:

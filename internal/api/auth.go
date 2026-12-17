@@ -18,9 +18,9 @@ func (h *Handler) Register(ctx context.Context, req *generated.RegisterRequest) 
 	})
 	switch {
 	case errors.Is(err, command.ErrInvalidInput):
-		return &generated.RegisterBadRequest{ErrorMessage: err.Error()}, nil
+		return &generated.RegisterBadRequest{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
 	case errors.Is(err, moozo.ErrEmailTaken):
-		return &generated.RegisterConflict{ErrorMessage: http.StatusText(http.StatusConflict)}, nil
+		return &generated.RegisterConflict{Code: generated.ErrorCodeEmailTaken, ErrorMessage: http.StatusText(http.StatusConflict)}, nil
 	case err != nil:
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handler) Login(ctx context.Context, req *generated.LoginRequest) (gener
 		Password: req.Password,
 	})
 	if errors.Is(err, command.ErrInvalidCredentials) {
-		return &generated.Error{ErrorMessage: err.Error()}, nil
+		return &generated.LoginUnauthorized{Code: generated.ErrorCodeInvalidCredentials, ErrorMessage: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err

@@ -5,18 +5,21 @@ get:
   tags:
     - Service requests
   summary: List the service requests of an event
-  description: "Requires role: organizer."
+  description: "Newest first. Requires role: organizer."
   security:
     - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: ../components/schemas/ServiceRequest.yaml
+            $ref: ../components/schemas/ServiceRequestPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
     "403":

@@ -9,8 +9,8 @@ properties:
     type: string
     format: uuid
   shape:
-    type: string
+    $ref: ./TableShape.yaml
   capacity:
     type: integer
   position:
-    type: string
+    $ref: ./TablePosition.yaml

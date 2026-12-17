@@ -5,9 +5,10 @@ get:
   tags:
     - Events
   summary: Get the room plan
-  description: Read-only for guests, and only when the seating plan option is enabled.
+  description: "For the organizer, and read-only for guests (X-Guest-Token) when the seating plan option is enabled."
   security:
     - bearerAuth: []
+    - guestAuth: []
   responses:
     "200":
       description: OK
@@ -61,7 +62,7 @@ put:
   tags:
     - Events
   summary: Update the room plan and its tables
-  description: "Requires role: organizer."
+  description: "Tables sent with an id are updated, tables without one are created, and tables left out are removed (their guests lose their table). Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:

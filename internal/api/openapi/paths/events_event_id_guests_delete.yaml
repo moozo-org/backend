@@ -1,11 +1,11 @@
 parameters:
-  - $ref: ../components/parameters/ServiceId.yaml
+  - $ref: ../components/parameters/EventId.yaml
 post:
-  operationId: attachServiceToEvent
+  operationId: deleteGuests
   tags:
-    - Services
-  summary: Link a service to an event
-  description: "The service must be validated and the event must exist. A service can be linked to several events. Requires role: provider."
+    - Events
+  summary: Remove several guests
+  description: "All or nothing: 404 when an id is not a guest of the event, and then no guest is removed. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:
@@ -13,7 +13,7 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/AttachServiceToEventRequest.yaml
+          $ref: ../components/schemas/DeleteGuestsRequest.yaml
   responses:
     "204":
       description: No content

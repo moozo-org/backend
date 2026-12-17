@@ -1,0 +1,21 @@
+openapi: "3.1.0"
+info:
+  title: Moozo Internal API
+  version: "1.0.0"
+  description: >
+    Webhooks between Moozo services. Never route these publicly.
+servers:
+  - url: /
+tags:
+  - name: Internal
+    description: Calls between Moozo services.
+paths:
+  /internal/notifications/send:
+    $ref: paths/internal_notifications_send.yaml
+components:
+  securitySchemes:
+    internalApiKey:
+      type: apiKey
+      in: header
+      name: X-Internal-Key
+      description: Secret shared between Moozo services.

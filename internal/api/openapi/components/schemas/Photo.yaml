@@ -15,6 +15,7 @@ properties:
   author_id:
     type: string
     format: uuid
+    description: Guest.id when a guest uploaded it, the organizer's User.id otherwise.
   url:
     type: string
     format: uri

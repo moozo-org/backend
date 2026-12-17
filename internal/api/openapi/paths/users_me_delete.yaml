@@ -1,0 +1,25 @@
+post:
+  operationId: deleteMe
+  tags:
+    - Accounts
+  summary: Delete my account
+  description: "Soft delete: the account becomes deleted and every session is revoked. The current password is required (a wrong one gets a 400 with code invalid_credentials)."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/DeleteAccountRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

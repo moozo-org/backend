@@ -25,6 +25,11 @@ jobs:
 
       - uses: ./.github/actions/generate
 
+      # Lints every API declared in redocly.yaml (public, admin, internal).
+      - name: Lint OpenAPI specs
+        working-directory: internal/api/openapi
+        run: npx --no-install redocly lint
+
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}

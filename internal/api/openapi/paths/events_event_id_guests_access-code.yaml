@@ -1,0 +1,26 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+post:
+  operationId: requestGuestAccessCode
+  tags:
+    - Events
+  summary: Send an access code to a guest
+  description: "The first step of a guest login, no account needed. The code is sent by email, only to a guest of the event whose RSVP is accepted. Always 204 for an existing event, so the route does not reveal who is on the guest list. Codes expire after 15 minutes and are invalidated after 5 wrong attempts; requesting a new code invalidates the previous one."
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/GuestAccessCodeRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

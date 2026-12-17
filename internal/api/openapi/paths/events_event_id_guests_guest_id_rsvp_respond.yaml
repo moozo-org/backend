@@ -6,7 +6,8 @@ post:
   tags:
     - Events
   summary: Answer an RSVP (guest)
-  description: Authenticated by the single-use token received by the guest, no account needed.
+  description: "Authenticated by the single-use token received by the guest, no account needed. An invalid or already used token gets a 400."
+  security: []
   requestBody:
     required: true
     content:
@@ -24,5 +25,7 @@ post:
       $ref: ../components/responses/BadRequest.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
     default:
       $ref: ../components/responses/Error.yaml

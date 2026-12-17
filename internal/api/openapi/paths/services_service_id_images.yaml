@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: addServiceImages
+  tags:
+    - Services
+  summary: Add images to a service
+  description: "The images are added to the existing ones. A validated service goes back to pending_validation. 409 for a deleted service. Requires role: provider."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../components/schemas/AddServiceImagesRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    "413":
+      $ref: ../components/responses/PayloadTooLarge.yaml
+    "415":
+      $ref: ../components/responses/UnsupportedMediaType.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

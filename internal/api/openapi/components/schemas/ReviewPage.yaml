@@ -2,6 +2,7 @@ type: object
 required:
   - items
   - page
+  - page_size
   - total
 properties:
   items:
@@ -9,6 +10,8 @@ properties:
     items:
       $ref: ./Review.yaml
   page:
+    type: integer
+  page_size:
     type: integer
   total:
     type: integer

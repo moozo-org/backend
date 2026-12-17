@@ -1,5 +1,5 @@
 type: object
-description: RSVP requests are sent by email.
+description: Sent through the event's send_mode.
 required:
   - guest_ids
 properties:

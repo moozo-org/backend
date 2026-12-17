@@ -1,7 +1,5 @@
 type: object
-required:
-  - last_name
-  - first_name
+description: Every field is optional; only the fields sent change.
 properties:
   last_name:
     type: string
@@ -9,9 +7,6 @@ properties:
   first_name:
     type: string
     minLength: 1
-  email:
-    type: string
-    format: email
-    maxLength: 254
   phone:
     type: string
+    description: E.164, such as +33612345678. An empty string removes it.

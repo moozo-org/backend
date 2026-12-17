@@ -1,4 +1,5 @@
 type: object
+description: Guests and service requests are listed with their own routes.
 required:
   - id
   - organizer_id
@@ -7,8 +8,6 @@ required:
   - start_date
   - end_date
   - status
-  - guests
-  - services
 properties:
   id:
     type: string
@@ -28,11 +27,3 @@ properties:
     format: date
   status:
     $ref: ./EventStatus.yaml
-  guests:
-    type: array
-    items:
-      $ref: ./Guest.yaml
-  services:
-    type: array
-    items:
-      $ref: ./Service.yaml

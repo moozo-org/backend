@@ -5,11 +5,13 @@ get:
   tags:
     - Photos
   summary: List event photos
-  description: Newest first, deleted photos excluded.
+  description: "Newest first, deleted photos excluded. For the organizer and the guests of the event (X-Guest-Token), when photo sharing is enabled."
   security:
     - bearerAuth: []
+    - guestAuth: []
   parameters:
     - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
     - name: filter
       in: query
       required: false
@@ -21,7 +23,7 @@ get:
       schema:
         type: string
         format: uuid
-      description: "Planner only: photos of one guest."
+      description: "Organizer only: photos of one guest."
   responses:
     "200":
       description: OK
@@ -44,9 +46,10 @@ post:
   tags:
     - Photos
   summary: Upload a photo
-  description: Only while the event is active.
+  description: "Only while the event is active and photo sharing is enabled. For the organizer and the guests of the event (X-Guest-Token)."
   security:
     - bearerAuth: []
+    - guestAuth: []
   requestBody:
     required: true
     content:
@@ -68,5 +71,9 @@ post:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "413":
+      $ref: ../components/responses/PayloadTooLarge.yaml
+    "415":
+      $ref: ../components/responses/UnsupportedMediaType.yaml
     default:
       $ref: ../components/responses/Error.yaml

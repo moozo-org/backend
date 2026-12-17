@@ -1,0 +1,61 @@
+openapi: "3.1.0"
+info:
+  title: Moozo Admin API
+  version: "1.0.0"
+  description: >
+    Moderation and back-office routes, for admin accounts only. Admins log in
+    with POST /auth/login of the public API and send that session token here.
+servers:
+  - url: /
+tags:
+  - name: Administration
+    description: Moderation of providers, services, reviews and users, and refunds.
+paths:
+  /admin/providers:
+    $ref: paths/admin_providers.yaml
+  /admin/providers/{provider_id}:
+    $ref: paths/admin_providers_provider_id.yaml
+  /admin/providers/{provider_id}/validate:
+    $ref: paths/admin_providers_provider_id_validate.yaml
+  /admin/providers/{provider_id}/refuse:
+    $ref: paths/admin_providers_provider_id_refuse.yaml
+  /admin/providers/{provider_id}/suspend:
+    $ref: paths/admin_providers_provider_id_suspend.yaml
+  /admin/providers/{provider_id}/reactivate:
+    $ref: paths/admin_providers_provider_id_reactivate.yaml
+  /admin/providers/{provider_id}/history:
+    $ref: paths/admin_providers_provider_id_history.yaml
+  /admin/services:
+    $ref: paths/admin_services.yaml
+  /admin/services/{service_id}:
+    $ref: paths/admin_services_service_id.yaml
+  /admin/services/{service_id}/validate:
+    $ref: paths/admin_services_service_id_validate.yaml
+  /admin/services/{service_id}/refuse:
+    $ref: paths/admin_services_service_id_refuse.yaml
+  /admin/reviews:
+    $ref: paths/admin_reviews.yaml
+  /admin/reviews/counts:
+    $ref: paths/admin_reviews_counts.yaml
+  /admin/reviews/reported:
+    $ref: paths/admin_reviews_reported.yaml
+  /admin/reviews/{review_id}:
+    $ref: paths/admin_reviews_review_id.yaml
+  /admin/reviews/{review_id}/hide:
+    $ref: paths/admin_reviews_review_id_hide.yaml
+  /admin/reviews/{review_id}/restore:
+    $ref: paths/admin_reviews_review_id_restore.yaml
+  /admin/users/{user_id}/ban:
+    $ref: paths/admin_users_user_id_ban.yaml
+  /admin/users/{user_id}/suspend-reviews:
+    $ref: paths/admin_users_user_id_suspend-reviews.yaml
+  /admin/users/{user_id}/sanctions:
+    $ref: paths/admin_users_user_id_sanctions.yaml
+  /admin/payments/{payment_id}/refund:
+    $ref: paths/admin_payments_payment_id_refund.yaml
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Session token from POST /auth/login.

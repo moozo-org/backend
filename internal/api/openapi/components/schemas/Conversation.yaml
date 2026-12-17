@@ -11,9 +11,11 @@ properties:
   organizer_id:
     type: string
     format: uuid
+    description: User.id.
   provider_id:
     type: string
     format: uuid
+    description: Provider.id.
   event_id:
     type: string
     format: uuid

@@ -13,6 +13,7 @@ get:
       schema:
         $ref: ../components/schemas/ServiceStatus.yaml
     - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK

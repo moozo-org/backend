@@ -1,10 +1,7 @@
 type: object
-description: confirmed must be true.
 required:
-  - confirmed
+  - password
 properties:
-  confirmed:
-    type: boolean
   password:
     type: string
     format: password

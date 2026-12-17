@@ -1,9 +1,40 @@
+get:
+  operationId: listEvents
+  tags:
+    - Events
+  summary: List my events
+  description: "Soonest start date first. Requires role: organizer."
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: status
+      in: query
+      required: false
+      schema:
+        $ref: ../components/schemas/EventStatus.yaml
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/EventPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
 post:
   operationId: createEvent
   tags:
     - Events
   summary: Create an event
-  description: "Guests and services can be attached right away. Requires role: organizer."
+  description: "Guests can be added right away, and each id in service_ids opens a pending service request, as POST /events/{event_id}/services/{service_id}/requests does. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:
@@ -25,5 +56,7 @@ post:
       $ref: ../components/responses/Unauthorized.yaml
     "403":
       $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
     default:
       $ref: ../components/responses/Error.yaml

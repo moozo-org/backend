@@ -1,0 +1,23 @@
+post:
+  operationId: markNotificationsRead
+  tags:
+    - Messaging
+  summary: Mark notifications as read
+  description: "Ids that are not my notifications are ignored."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/MarkNotificationsReadRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

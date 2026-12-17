@@ -3,7 +3,10 @@ package api
 import (
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/google/uuid"
 
 	"github.com/ogen-go/ogen/ogenerrors"
 	"go.uber.org/zap/zapcore"
@@ -55,5 +58,20 @@ func TestNewErrorSecurityFailures(t *testing.T) {
 				t.Errorf("entries = %+v, want one at %s", entries, tc.wantLevel)
 			}
 		})
+	}
+}
+
+// Guest sessions are not implemented yet: a guest token must be refused, not
+// reach the route (which would answer 501 today, and real data later).
+func TestGuestTokenRejected(t *testing.T) {
+	srv := newTestServer(t, &moozotest.Repository{})
+
+	req := httptest.NewRequest(http.MethodGet, "/events/"+uuid.NewString()+"/room", nil)
+	req.Header.Set("X-Guest-Token", "any-token")
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("status = %d, want 401; body = %s", rec.Code, rec.Body)
 	}
 }

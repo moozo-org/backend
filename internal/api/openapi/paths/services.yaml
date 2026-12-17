@@ -3,7 +3,8 @@ get:
   tags:
     - Services
   summary: Browse the catalog of services
-  description: Only validated services are listed.
+  description: "Only validated services are listed."
+  security: []
   parameters:
     - name: category
       in: query
@@ -16,6 +17,7 @@ get:
       schema:
         type: string
     - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK
@@ -32,13 +34,13 @@ post:
   tags:
     - Services
   summary: Create a service
-  description: "The provider must be validated and not suspended. The service starts as pending_validation and is not public until validated. Requires role: provider."
+  description: "The provider must be validated and not suspended. The service starts as pending_validation and is not public until validated. Images are added afterwards with POST /services/{service_id}/images. Requires role: provider."
   security:
     - bearerAuth: []
   requestBody:
     required: true
     content:
-      multipart/form-data:
+      application/json:
         schema:
           $ref: ../components/schemas/SaveServiceRequest.yaml
   responses:

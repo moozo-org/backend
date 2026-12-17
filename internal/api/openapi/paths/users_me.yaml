@@ -16,11 +16,12 @@ get:
       $ref: ../components/responses/Unauthorized.yaml
     default:
       $ref: ../components/responses/Error.yaml
-put:
+patch:
   operationId: updateMe
   tags:
     - Accounts
   summary: Update my profile
+  description: "Only the fields sent change. An empty phone removes it. The email changes through POST /users/me/email instead."
   security:
     - bearerAuth: []
   requestBody:
@@ -36,31 +37,6 @@ put:
         application/json:
           schema:
             $ref: ../components/schemas/User.yaml
-    "400":
-      $ref: ../components/responses/BadRequest.yaml
-    "401":
-      $ref: ../components/responses/Unauthorized.yaml
-    "409":
-      $ref: ../components/responses/Conflict.yaml
-    default:
-      $ref: ../components/responses/Error.yaml
-delete:
-  operationId: deleteMe
-  tags:
-    - Accounts
-  summary: Delete my account
-  description: "Soft delete: the account becomes deleted and the session is destroyed."
-  security:
-    - bearerAuth: []
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: ../components/schemas/DeleteAccountRequest.yaml
-  responses:
-    "204":
-      description: No content
     "400":
       $ref: ../components/responses/BadRequest.yaml
     "401":

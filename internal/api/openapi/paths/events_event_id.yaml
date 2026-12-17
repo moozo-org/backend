@@ -1,11 +1,34 @@
 parameters:
   - $ref: ../components/parameters/EventId.yaml
+get:
+  operationId: getEvent
+  tags:
+    - Events
+  summary: Get an event
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Event.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
 put:
   operationId: updateEvent
   tags:
     - Events
   summary: Update an event
-  description: "Requires role: organizer."
+  description: "Only an active event. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:
@@ -29,28 +52,7 @@ put:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
-    default:
-      $ref: ../components/responses/Error.yaml
-delete:
-  operationId: cancelEvent
-  tags:
-    - Events
-  summary: Cancel an event
-  description: "Soft delete: status becomes cancelled and guests, room, schedule and tasks are deactivated. Requires role: organizer."
-  security:
-    - bearerAuth: []
-  responses:
-    "200":
-      description: OK
-      content:
-        application/json:
-          schema:
-            $ref: ../components/schemas/Event.yaml
-    "401":
-      $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
-    "404":
-      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
     default:
       $ref: ../components/responses/Error.yaml

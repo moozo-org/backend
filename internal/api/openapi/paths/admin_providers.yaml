@@ -18,6 +18,7 @@ get:
       schema:
         type: string
     - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK

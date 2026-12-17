@@ -1,3 +1,12 @@
+extends:
+  - recommended
 apis:
   main:
     root: server.yaml
+  admin:
+    root: admin_server.yaml
+  internal:
+    root: internal_server.yaml
+rules:
+  # Private API, no license to declare.
+  info-license: off

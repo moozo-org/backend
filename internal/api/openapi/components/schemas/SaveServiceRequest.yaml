@@ -1,4 +1,5 @@
 type: object
+description: currency is required with price.
 required:
   - title
   - description
@@ -12,16 +13,17 @@ properties:
   category:
     type: string
   price:
-    type: number
+    type: integer
+    format: int64
     minimum: 0
+    description: In the currency's minor unit (cents for EUR). Absent means on quote.
+  currency:
+    $ref: ./Currency.yaml
   location:
     type: string
-  images:
+  availability:
     type: array
     items:
-      type: string
-      format: binary
-  availability:
-    type: string
+      $ref: ./AvailabilityPeriod.yaml
   special_conditions:
     type: string

@@ -1,5 +1,5 @@
 type: object
-description: start_date must be in the future and end_date not before it. The organizer is the authenticated user. services are existing service ids.
+description: start_date must be in the future and end_date not before it. The organizer is the authenticated user. Each service id opens a pending service request.
 required:
   - title
   - description
@@ -21,7 +21,8 @@ properties:
     type: array
     items:
       $ref: ./GuestRequest.yaml
-  services:
+  service_ids:
     type: array
     items:
-      $ref: ./EventServiceRequest.yaml
+      type: string
+      format: uuid

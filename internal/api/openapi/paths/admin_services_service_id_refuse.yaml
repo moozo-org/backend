@@ -5,7 +5,7 @@ post:
   tags:
     - Administration
   summary: Refuse a service
-  description: "The reason is required. Requires role: admin."
+  description: "Only a service pending validation. The reason is required. Requires role: admin."
   security:
     - bearerAuth: []
   requestBody:
@@ -29,5 +29,7 @@ post:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
     default:
       $ref: ../components/responses/Error.yaml

@@ -1,9 +1,10 @@
 post:
   operationId: register
+  tags:
+    - Accounts
   summary: Create an account
-  description: >
-    Self-service sign-up. Only the organizer and provider roles can be requested
-    here; admin accounts cannot be created through this route.
+  description: "Self-service sign-up. Only the organizer and provider roles can be requested here; admin accounts cannot be created through this route. A verification code is sent by email."
+  security: []
   requestBody:
     required: true
     content:
@@ -11,15 +12,17 @@ post:
         schema:
           $ref: ../components/schemas/RegisterRequest.yaml
   responses:
-    '201':
-      description: Account created
+    "201":
+      description: Created
       content:
         application/json:
           schema:
             $ref: ../components/schemas/User.yaml
-    '400':
+    "400":
       $ref: ../components/responses/BadRequest.yaml
-    '409':
+    "409":
       $ref: ../components/responses/Conflict.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
     default:
       $ref: ../components/responses/Error.yaml

@@ -6,7 +6,7 @@ post:
   tags:
     - Payments
   summary: Pay a service for an event
-  description: "The service request must be accepted by the provider. Requires role: organizer."
+  description: "The amount is the service price. 409 unless the service request is accepted by the provider and not paid yet. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:
@@ -30,5 +30,7 @@ post:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
     default:
       $ref: ../components/responses/Error.yaml

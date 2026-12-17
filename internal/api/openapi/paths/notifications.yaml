@@ -3,17 +3,21 @@ get:
   tags:
     - Messaging
   summary: List my notifications
+  description: "Newest first."
   security:
     - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: ../components/schemas/Notification.yaml
+            $ref: ../components/schemas/NotificationPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
     default:

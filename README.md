@@ -22,7 +22,7 @@ Brings up the API on `:8080` and MongoDB on `:27017`.
 
 | Endpoint | Description |
 |---|---|
-| `POST /auth/register` | Create a `organizer` or `provider` account |
+| `POST /auth/register` | Create an `organizer` or `provider` account |
 | `POST /auth/login` | Exchange email and password for a session token |
 | `POST /auth/logout` | Revoke the current session (`Authorization: Bearer <token>`) |
 | `GET /docs` | Swagger UI |
@@ -40,7 +40,10 @@ internal/api/
   doc.go             Swagger UI and spec-serving handlers (outside ogen)
   middleware/        ogen request logging and shared log helpers
   openapi/
-    server.yaml      OpenAPI spec — the source of truth
+    server.yaml      public OpenAPI spec — the source of truth
+    admin_server.yaml admin API spec (/admin routes), not generated yet
+    internal_server.yaml webhooks between services, never routed publicly
+    redocly.yaml     declares the three APIs and their lint rules
     paths/           one file per path, $ref'd from server.yaml
     components/      shared schemas and responses, one file each
     generate.go      //go:generate directives (bundle + codegen)
@@ -66,7 +69,17 @@ npm ci             # once, installs the pinned redocly
 go generate ./...
 ```
 
-That bundles the spec into `internal/api/openapi/bundled` and regenerates
+`server.yaml`, `admin_server.yaml` and `internal_server.yaml` share `paths/` and
+`components/`; each path file is referenced by exactly one of them. Only
+`server.yaml` is bundled and generated today.
+
+Lint all three before pushing (CI does too):
+
+```sh
+cd internal/api/openapi && npx --no-install redocly lint
+```
+
+`go generate` bundles the spec into `internal/api/openapi/bundled` and regenerates
 the ogen server from it. Implement any new operation on `Handler` in
 `handler.go` — the build fails until every operation in the spec has a method,
 which is the intended feedback loop.
@@ -157,6 +170,18 @@ query and puts the `moozo.Session` in the request context.
   only for a missing or invalid token, so a database outage during
   authentication is a 500. These errors bypass `LoggingMiddleware`, so
   `Handler.NewError` logs them.
+
+Event guests have no account. The spec gives them a separate `guestAuth` scheme
+(`X-Guest-Token`, from `POST /events/{event_id}/guests/session`), accepted
+alongside `bearerAuth` on the routes guests use. Guest sessions are not built
+yet, so `Handler.HandleGuestAuth` rejects every guest token.
+
+### Errors
+
+Every error body is `{"code": ..., "error_message": ...}`. Clients switch on
+`code` (the `ErrorCode` enum), never on the message. A handler sets a specific
+code where the spec documents one (`email_taken`, `invalid_credentials`, ...);
+anything else gets the generic code of its status from `errorCode`.
 
 ### Local overrides
 

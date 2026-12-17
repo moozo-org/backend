@@ -3,7 +3,8 @@ post:
   tags:
     - Accounts
   summary: Verify an account with the code received
-  description: The account becomes active.
+  description: "The account becomes active. An unknown email and a wrong or expired code get the same 400. Codes expire after 15 minutes and are invalidated after 5 wrong attempts; requesting a new code invalidates the previous one."
+  security: []
   requestBody:
     required: true
     content:
@@ -19,5 +20,7 @@ post:
             $ref: ../components/schemas/User.yaml
     "400":
       $ref: ../components/responses/BadRequest.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
     default:
       $ref: ../components/responses/Error.yaml

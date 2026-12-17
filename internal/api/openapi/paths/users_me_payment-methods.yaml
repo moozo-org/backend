@@ -1,9 +1,29 @@
+get:
+  operationId: listPaymentMethods
+  tags:
+    - Payments
+  summary: List my payment methods
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/PaymentMethod.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
 post:
   operationId: addPaymentMethod
   tags:
     - Payments
   summary: Save a payment method
-  description: Only the Stripe token is stored, never card data.
+  description: "Only the Stripe token is stored, never card data."
   security:
     - bearerAuth: []
   requestBody:

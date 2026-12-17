@@ -1,9 +1,11 @@
 post:
   operationId: sendNotification
   tags:
-    - Messaging
+    - Internal
   summary: Send a notification (internal webhook)
-  description: "Internal webhook between services: it has no authentication in the contract, so it must not be routed publicly."
+  description: "Between services only, authenticated by the shared X-Internal-Key."
+  security:
+    - internalApiKey: []
   requestBody:
     required: true
     content:
@@ -15,5 +17,7 @@ post:
       description: No content
     "400":
       $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
     default:
       $ref: ../components/responses/Error.yaml

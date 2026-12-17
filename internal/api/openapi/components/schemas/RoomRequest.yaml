@@ -6,12 +6,12 @@ required:
 properties:
   width:
     type: number
-    minimum: 0
-    description: Greater than 0.
+    minimum: 0.01
+    description: In metres.
   length:
     type: number
-    minimum: 0
-    description: Greater than 0.
+    minimum: 0.01
+    description: In metres.
   floor_count:
     type: integer
     minimum: 1

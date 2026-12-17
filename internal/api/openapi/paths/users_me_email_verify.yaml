@@ -1,0 +1,31 @@
+post:
+  operationId: confirmEmailChange
+  tags:
+    - Accounts
+  summary: Confirm my new email with the code received
+  description: "409 with code email_taken when another account took the address in the meantime."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ConfirmEmailChangeRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/User.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

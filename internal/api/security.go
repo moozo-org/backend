@@ -26,6 +26,13 @@ func (h *Handler) HandleBearerAuth(ctx context.Context, _ generated.OperationNam
 	return context.WithValue(ctx, sessionKey{}, s), nil
 }
 
+// HandleGuestAuth authenticates the X-Guest-Token of operations open to event
+// guests. Guest sessions are not implemented yet, so every guest token is
+// rejected; organizers still get through with bearerAuth.
+func (h *Handler) HandleGuestAuth(ctx context.Context, _ generated.OperationName, _ generated.GuestAuth) (context.Context, error) {
+	return ctx, query.ErrUnauthenticated
+}
+
 // sessionFrom returns the session HandleBearerAuth stored. ogen runs it before
 // every operation that declares bearerAuth, so those handlers can rely on it.
 func sessionFrom(ctx context.Context) (*moozo.Session, bool) {

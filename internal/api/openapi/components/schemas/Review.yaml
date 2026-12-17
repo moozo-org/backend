@@ -19,6 +19,7 @@ properties:
   provider_id:
     type: string
     format: uuid
+    description: Provider.id.
   service_id:
     type: string
     format: uuid

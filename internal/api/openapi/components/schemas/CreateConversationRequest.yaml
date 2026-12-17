@@ -6,6 +6,7 @@ properties:
   provider_id:
     type: string
     format: uuid
+    description: Provider.id.
   event_id:
     type: string
     format: uuid

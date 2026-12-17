@@ -1,0 +1,5 @@
+type: string
+description: What a guest can answer.
+enum:
+  - accepted
+  - refused

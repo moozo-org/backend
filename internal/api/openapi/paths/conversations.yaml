@@ -3,6 +3,7 @@ get:
   tags:
     - Messaging
   summary: List my conversations
+  description: "Most recent activity first."
   security:
     - bearerAuth: []
   parameters:
@@ -12,16 +13,15 @@ get:
       schema:
         type: string
         format: uuid
-      description: Only the conversations tagged with this event.
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
   responses:
     "200":
       description: OK
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: ../components/schemas/Conversation.yaml
+            $ref: ../components/schemas/ConversationPage.yaml
     "400":
       $ref: ../components/responses/BadRequest.yaml
     "401":

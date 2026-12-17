@@ -5,8 +5,10 @@ get:
   tags:
     - Events
   summary: Get the event schedule
+  description: "Ordered by start time. For the organizer and the guests of the event (X-Guest-Token)."
   security:
     - bearerAuth: []
+    - guestAuth: []
   responses:
     "200":
       description: OK

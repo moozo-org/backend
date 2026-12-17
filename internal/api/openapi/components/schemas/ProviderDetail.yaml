@@ -1,4 +1,5 @@
 type: object
+description: id is the provider profile id, used wherever a provider_id appears; user.id is its account.
 required:
   - id
   - user

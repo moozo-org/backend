@@ -1,12 +1,12 @@
 parameters:
   - $ref: ../components/parameters/EventId.yaml
   - $ref: ../components/parameters/GuestId.yaml
-put:
+patch:
   operationId: updateGuest
   tags:
     - Events
-  summary: Update a guest, including the RSVP status
-  description: "Requires role: organizer."
+  summary: Update a guest, including the RSVP status and table
+  description: "Only the fields sent change. An empty phone removes it, and a null table_id removes the guest from their table. A table_id that is not a table of the event gets a 400. Assigning a table gets a 409 with code seating_plan_disabled when the seating plan option is off, or table_full when the table has no seat left. Requires role: organizer."
   security:
     - bearerAuth: []
   requestBody:
@@ -30,6 +30,8 @@ put:
       $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
     default:
       $ref: ../components/responses/Error.yaml
 delete:

@@ -1,11 +1,12 @@
 type: object
-description: amount is required for a partial refund and cannot exceed the initial payment.
+description: amount is required for a partial refund and cannot exceed what is left to refund.
 required:
   - type
 properties:
   type:
     $ref: ./RefundType.yaml
   amount:
-    type: number
-    minimum: 0
-    description: Greater than 0.
+    type: integer
+    format: int64
+    minimum: 1
+    description: In the payment currency's minor unit.
