@@ -13,8 +13,8 @@ func TestNormalizeEmail(t *testing.T) {
 		"jane@example.com",
 		"  Jane@Example.COM ",
 		"jane@example.com.",
-		"jane@example。com", // ideographic full stop
-		"jane@ｅｘａｍｐｌｅ.com", // fullwidth letters
+		"jane@example\u3002com", // ideographic full stop
+		"jane@ｅｘａｍｐｌｅ.com",      // fullwidth letters
 	} {
 		got, err := NormalizeEmail(in)
 		if err != nil || got != "jane@example.com" {
@@ -25,7 +25,7 @@ func TestNormalizeEmail(t *testing.T) {
 	cases := map[string]string{
 		"jane@exämple.com":        "jane@xn--exmple-cua.com",
 		"jane@xn--exmple-cua.com": "jane@xn--exmple-cua.com",
-		"jané@example.com":       "jané@example.com", // decomposed é
+		"jane\u0301@example.com":  "jané@example.com", // decomposed é
 		"JANÉ@example.com":        "jané@example.com",
 		// Aliases are kept: they are distinct addresses.
 		"jane+moozo@example.com": "jane+moozo@example.com",
@@ -48,8 +48,8 @@ func TestNormalizeEmailRejects(t *testing.T) {
 		`"a@b"@example.com`,
 		"jane(comment)@example.com",
 		"jane doe@example.com",
-		"jane​@example.com", // zero-width space
-		"jane @example.com", // no-break space inside
+		"jane\u200b@example.com", // zero-width space
+		"jane\u00a0@example.com", // no-break space inside
 		".jane@example.com",
 		"jane.@example.com",
 		"ja..ne@example.com",

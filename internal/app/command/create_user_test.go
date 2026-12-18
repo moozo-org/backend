@@ -47,7 +47,7 @@ func TestCreateUserOneAccountPerMailbox(t *testing.T) {
 	for _, email := range []string{
 		"JANE@example.com",
 		"jane@example.com.",
-		"jane@example。com",
+		"jane@example\u3002com",
 		"jane@ｅｘａｍｐｌｅ.com",
 	} {
 		t.Run(email, func(t *testing.T) {
@@ -64,7 +64,7 @@ func TestCreateUserOneAccountPerMailbox(t *testing.T) {
 }
 
 func TestCreateUserRejectsAmbiguousEmail(t *testing.T) {
-	for _, email := range []string{`"jane"@example.com`, "jane​@example.com", "jane@localhost"} {
+	for _, email := range []string{`"jane"@example.com`, "jane\u200b@example.com", "jane@localhost"} {
 		t.Run(email, func(t *testing.T) {
 			repo := &moozotest.Repository{}
 			_, err := NewCreateUserHandler(repo).Execute(t.Context(),

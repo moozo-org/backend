@@ -114,69 +114,69 @@ func TestRegisterUserMailFailure(t *testing.T) {
 	}
 }
 
-// A taken email must look like success to the caller; only the email sent
-// differs, and it goes to the address owner.
-func TestRegisterUserEmailTaken(t *testing.T) {
-	retry := RegisterUser{Email: "JANE@example.com", Password: "another password", Role: moozo.RoleProvider}
+// registerTaken signs up with jane's email, in another case. A taken email
+// must look like success to the caller; only the email sent differs, and it
+// goes to the address owner.
+func registerTaken(t *testing.T, repo *moozotest.Repository, mailer *moozotest.Mailer) {
+	t.Helper()
+	_, err := newRegister(repo, mailer).Execute(t.Context(),
+		RegisterUser{Email: "JANE@example.com", Password: "another password", Role: moozo.RoleProvider})
+	if err != nil {
+		t.Fatalf("Execute() error = %v, want nil", err)
+	}
+}
 
-	t.Run("active account gets a notice, once per cooldown", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
-			jane := newJane(t, repo)
-			register := newRegister(repo, mailer)
-
-			for range 3 {
-				if _, err := register.Execute(t.Context(), retry); err != nil {
-					t.Fatalf("Execute() error = %v, want nil", err)
-				}
-			}
-			if got := mailer.SentSignupAttempts(); len(got) != 1 || got[0] != jane.Email {
-				t.Fatalf("notices = %v, want one to %s", got, jane.Email)
-			}
-			time.Sleep(ResendCooldown)
-			if _, err := register.Execute(t.Context(), retry); err != nil {
-				t.Fatal(err)
-			}
-			if got := mailer.SentSignupAttempts(); len(got) != 2 {
-				t.Errorf("after the cooldown: %d notices, want 2", len(got))
-			}
-			if users := repo.Users(); len(users) != 1 || users[0] != jane || len(mailer.Sent()) != 0 {
-				t.Error("existing account was changed or duplicated, or a code was sent")
-			}
-		})
-	})
-
-	t.Run("pending account gets a new code, once per cooldown", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
-			jane, _ := newPendingJane(t, repo)
-			register := newRegister(repo, mailer)
-
-			if _, err := register.Execute(t.Context(), retry); err != nil {
-				t.Fatal(err)
-			}
-			if sent := mailer.Sent(); len(sent) != 0 {
-				t.Fatalf("within the cooldown: sent %+v, want nothing", sent)
-			}
-			time.Sleep(ResendCooldown)
-			if _, err := register.Execute(t.Context(), retry); err != nil {
-				t.Fatal(err)
-			}
-			assertCodeSent(t, jane, repo, mailer)
-			if len(mailer.SentSignupAttempts()) != 0 {
-				t.Error("pending account got a signup notice")
-			}
-		})
-	})
-
-	t.Run("notice failure is reported as an unsent email", func(t *testing.T) {
+// An active account gets a notice, once per cooldown.
+func TestRegisterUserTakenByActiveAccount(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
 		repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
-		newJane(t, repo)
-		mailer.Err = errBoom
-		if _, err := newRegister(repo, mailer).Execute(t.Context(), retry); !errors.Is(err, ErrSignupEmailNotSent) {
-			t.Errorf("Execute() error = %v, want %v", err, ErrSignupEmailNotSent)
+		jane := newJane(t, repo)
+
+		for range 3 {
+			registerTaken(t, repo, mailer)
+		}
+		if got := mailer.SentSignupAttempts(); len(got) != 1 || got[0] != jane.Email {
+			t.Fatalf("notices = %v, want one to %s", got, jane.Email)
+		}
+		time.Sleep(ResendCooldown)
+		registerTaken(t, repo, mailer)
+		if got := mailer.SentSignupAttempts(); len(got) != 2 {
+			t.Errorf("after the cooldown: %d notices, want 2", len(got))
+		}
+		if users := repo.Users(); len(users) != 1 || users[0] != jane || len(mailer.Sent()) != 0 {
+			t.Error("existing account was changed or duplicated, or a code was sent")
 		}
 	})
+}
+
+// A pending account gets a new code, once per cooldown.
+func TestRegisterUserTakenByPendingAccount(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
+		jane, _ := newPendingJane(t, repo)
+
+		registerTaken(t, repo, mailer)
+		if sent := mailer.Sent(); len(sent) != 0 {
+			t.Fatalf("within the cooldown: sent %+v, want nothing", sent)
+		}
+		time.Sleep(ResendCooldown)
+		registerTaken(t, repo, mailer)
+		assertCodeSent(t, jane, repo, mailer)
+		if len(mailer.SentSignupAttempts()) != 0 {
+			t.Error("pending account got a signup notice")
+		}
+	})
+}
+
+func TestRegisterUserTakenMailFailure(t *testing.T) {
+	repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{Err: errBoom}
+	newJane(t, repo)
+
+	_, err := newRegister(repo, mailer).Execute(t.Context(),
+		RegisterUser{Email: "jane@example.com", Password: "another password", Role: moozo.RoleProvider})
+	if !errors.Is(err, ErrSignupEmailNotSent) {
+		t.Errorf("Execute() error = %v, want %v", err, ErrSignupEmailNotSent)
+	}
 }
 
 // pending is the CreateUser that RegisterUser runs for cmd.
