@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"net/http"
 
 	"go.uber.org/zap"
 
@@ -14,27 +13,22 @@ import (
 )
 
 func (h *Handler) Register(ctx context.Context, req *generated.RegisterRequest) (generated.RegisterRes, error) {
-	u, err := h.app.Commands.RegisterUser.Execute(ctx, command.RegisterUser{
+	_, err := h.app.Commands.RegisterUser.Execute(ctx, command.RegisterUser{
 		Email:    req.Email,
 		Password: req.Password,
 		Role:     moozo.Role(req.Role),
 	})
 	switch {
 	case errors.Is(err, command.ErrInvalidInput):
-		return &generated.RegisterBadRequest{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
-	case errors.Is(err, moozo.ErrEmailTaken):
-		return &generated.RegisterConflict{Code: generated.ErrorCodeEmailTaken, ErrorMessage: http.StatusText(http.StatusConflict)}, nil
-	case errors.Is(err, command.ErrVerificationNotSent):
-		// The account exists, so failing would make a retry hit 409; the user
-		// can ask for another code instead.
-		middleware.WithTrace(ctx, h.logger).Error("registered user without verification email",
-			zap.Stringer("user_id", u.ID), zap.Error(err))
+		return &generated.Error{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
+	case errors.Is(err, command.ErrSignupEmailNotSent):
+		// Answered like a success, or the response would tell a taken
+		// email from a new one; the user can ask for another code.
+		middleware.WithTrace(ctx, h.logger).Error("sign-up email not sent", zap.Error(err))
 	case err != nil:
 		return nil, err
 	}
-
-	res := userResponse(u)
-	return &res, nil
+	return &generated.RegisterAccepted{}, nil
 }
 
 func (h *Handler) Login(ctx context.Context, req *generated.LoginRequest) (generated.LoginRes, error) {

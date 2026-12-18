@@ -19,9 +19,10 @@ type Mailer struct {
 	// Err, when set, is returned by every method, to simulate an outage.
 	Err error
 
-	mu     sync.Mutex
-	sent   []SentCode
-	resets []SentCode
+	mu       sync.Mutex
+	sent     []SentCode
+	resets   []SentCode
+	attempts []string
 }
 
 var _ moozo.Mailer = (*Mailer)(nil)
@@ -58,4 +59,22 @@ func (m *Mailer) SentResets() []SentCode {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return append([]SentCode(nil), m.resets...)
+}
+
+func (m *Mailer) SendSignupAttempt(_ context.Context, email string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.Err != nil {
+		return m.Err
+	}
+	m.attempts = append(m.attempts, email)
+	return nil
+}
+
+// SentSignupAttempts returns the addresses told of a signup attempt, oldest
+// first.
+func (m *Mailer) SentSignupAttempts() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]string(nil), m.attempts...)
 }

@@ -44,3 +44,13 @@ func TestLogSendCode(t *testing.T) {
 		})
 	}
 }
+
+func TestLogSendSignupAttempt(t *testing.T) {
+	core, logs := observer.New(zap.InfoLevel)
+	if err := NewLog(zap.New(core)).SendSignupAttempt(t.Context(), "jane@example.com"); err != nil {
+		t.Fatalf("send: %v", err)
+	}
+	if entries := logs.All(); len(entries) != 1 || entries[0].ContextMap()["email"] != "jane@example.com" {
+		t.Errorf("entries = %+v, want one naming jane@example.com", entries)
+	}
+}

@@ -36,3 +36,10 @@ func (l Log) SendPasswordResetCode(_ context.Context, email, code string) error 
 	)
 	return nil
 }
+
+func (l Log) SendSignupAttempt(_ context.Context, email string) error {
+	l.logger.Info("signup attempt on an existing account (not emailed: BREVO_API_KEY is unset)",
+		zap.String("email", email),
+	)
+	return nil
+}

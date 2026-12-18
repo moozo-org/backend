@@ -46,7 +46,7 @@ func (h ResetPasswordHandler) Execute(ctx context.Context, cmd ResetPassword) (s
 		return struct{}{}, fmt.Errorf("hash password: %w", err)
 	}
 
-	u, err := h.users.FindUserByEmail(ctx, normalizeEmail(cmd.Email))
+	u, err := findUserByEmail(ctx, h.users, cmd.Email)
 	if errors.Is(err, moozo.ErrUserNotFound) {
 		return struct{}{}, ErrInvalidResetCode
 	}

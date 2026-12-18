@@ -26,6 +26,7 @@ type Repository struct {
 	sessions map[moozo.SessionTokenHash]*moozo.Session
 	codes    map[uuid.UUID]*moozo.VerificationCode
 	resets   map[uuid.UUID]*moozo.VerificationCode
+	windows  map[string]*window
 }
 
 var (
@@ -33,6 +34,7 @@ var (
 	_ moozo.SessionRepository           = (*Repository)(nil)
 	_ moozo.VerificationCodeRepository  = (*Repository)(nil)
 	_ moozo.PasswordResetCodeRepository = (*Repository)(nil)
+	_ moozo.RateLimiter                 = (*Repository)(nil)
 )
 
 // Users returns the registered users, in registration order.
@@ -295,4 +297,33 @@ func (r *Repository) deleteCode(codes map[uuid.UUID]*moozo.VerificationCode, use
 	_, ok := codes[userID]
 	delete(codes, userID)
 	return ok, nil
+}
+
+type window struct {
+	start time.Time
+	count int
+}
+
+// Allow counts events per key in fixed windows, like the MongoDB repository.
+func (r *Repository) Allow(_ context.Context, key string, limit int, length time.Duration) (bool, time.Duration, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.Err != nil {
+		return false, 0, r.Err
+	}
+	if r.windows == nil {
+		r.windows = make(map[string]*window)
+	}
+	now := time.Now()
+	start := now.Truncate(length)
+	w, ok := r.windows[key]
+	if !ok || !w.start.Equal(start) {
+		w = &window{start: start}
+		r.windows[key] = w
+	}
+	w.count++
+	if w.count > limit {
+		return false, start.Add(length).Sub(now), nil
+	}
+	return true, 0, nil
 }

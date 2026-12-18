@@ -18,19 +18,44 @@ var errBoom = errors.New("boom")
 // synctestEpoch is where time.Now starts inside a synctest bubble.
 var synctestEpoch = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 
+func newRegister(repo *moozotest.Repository, mailer *moozotest.Mailer) RegisterUserHandler {
+	return NewRegisterUserHandler(repo, repo, repo, mailer)
+}
+
 func TestRegisterUser(t *testing.T) {
-	cases := map[string]struct {
-		cmd      RegisterUser
-		existing []*moozo.User // registered before cmd runs
-		repoErr  error
-		mailErr  error
-		wantErr  error
-	}{
-		"organizer": {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleOrganizer}},
-		"provider":  {cmd: RegisterUser{Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleProvider}},
+	cases := map[string]RegisterUser{
+		"organizer": {Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleOrganizer},
+		"provider":  {Email: "jane@example.com", Password: "correct horse", Role: moozo.RoleProvider},
 		"email is normalized": {
-			cmd: RegisterUser{Email: "  Jane@Example.com ", Password: "correct horse", Role: moozo.RoleOrganizer},
+			Email: "  Jane@Example.com ", Password: "correct horse", Role: moozo.RoleOrganizer,
 		},
+	}
+
+	for name, cmd := range cases {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
+
+				if _, err := newRegister(repo, mailer).Execute(t.Context(), cmd); err != nil {
+					t.Fatalf("Execute() error = %v", err)
+				}
+				users := repo.Users()
+				if len(users) != 1 {
+					t.Fatalf("registered %d users, want 1", len(users))
+				}
+				assertRegistered(t, pending(cmd), users[0], repo)
+				assertCodeSent(t, users[0], repo, mailer)
+			})
+		})
+	}
+}
+
+func TestRegisterUserRejects(t *testing.T) {
+	cases := map[string]struct {
+		cmd     RegisterUser
+		repoErr error
+		wantErr error
+	}{
 		"admin role": {
 			cmd:     RegisterUser{Email: "eve@example.com", Password: "password123", Role: moozo.RoleAdmin},
 			wantErr: ErrRoleNotSelfService,
@@ -48,16 +73,10 @@ func TestRegisterUser(t *testing.T) {
 			cmd:     RegisterUser{Email: "jane@example.com", Password: strings.Repeat("é", 40), Role: moozo.RoleOrganizer},
 			wantErr: ErrPasswordTooLong,
 		},
-		"email taken": {
-			cmd:      RegisterUser{Email: "Jane@example.com", Password: "password123", Role: moozo.RoleOrganizer},
-			existing: []*moozo.User{{Email: "jane@example.com"}},
-			wantErr:  moozo.ErrEmailTaken,
-		},
-		// The account is created anyway; the user can ask for another code.
-		"mail failure": {
-			cmd:     RegisterUser{Email: "jane@example.com", Password: "password123", Role: moozo.RoleOrganizer},
-			mailErr: errBoom,
-			wantErr: ErrVerificationNotSent,
+		// Passes the spec's loose email format.
+		"quoted local part": {
+			cmd:     RegisterUser{Email: `"jane"@example.com`, Password: "password123", Role: moozo.RoleOrganizer},
+			wantErr: ErrInvalidEmail,
 		},
 		"repository failure": {
 			cmd:     RegisterUser{Email: "jane@example.com", Password: "password123", Role: moozo.RoleOrganizer},
@@ -68,35 +87,95 @@ func TestRegisterUser(t *testing.T) {
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				repo := &moozotest.Repository{}
-				for _, u := range tc.existing {
-					if err := repo.Register(t.Context(), u); err != nil {
-						t.Fatal(err)
-					}
-				}
-				repo.Err = tc.repoErr
-				mailer := &moozotest.Mailer{Err: tc.mailErr}
+			repo, mailer := &moozotest.Repository{Err: tc.repoErr}, &moozotest.Mailer{}
 
-				u, err := NewRegisterUserHandler(repo, repo, mailer).Execute(t.Context(), tc.cmd)
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("Execute() error = %v, want %v", err, tc.wantErr)
-				}
-				if errors.Is(err, ErrVerificationNotSent) {
-					assertRegistered(t, pending(tc.cmd), u, repo)
-					return
-				}
-				if tc.wantErr != nil {
-					if len(repo.Users()) != len(tc.existing) {
-						t.Error("rejected user was registered")
-					}
-					return
-				}
-
-				assertRegistered(t, pending(tc.cmd), u, repo)
-				assertCodeSent(t, u, repo, mailer)
-			})
+			_, err := newRegister(repo, mailer).Execute(t.Context(), tc.cmd)
+			if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("Execute() error = %v, want %v", err, tc.wantErr)
+			}
+			if len(repo.Users()) != 0 || len(mailer.Sent()) != 0 {
+				t.Error("rejected request registered a user or sent an email")
+			}
 		})
+	}
+}
+
+// The account is created anyway; the user can ask for another code.
+func TestRegisterUserMailFailure(t *testing.T) {
+	repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{Err: errBoom}
+
+	_, err := newRegister(repo, mailer).Execute(t.Context(),
+		RegisterUser{Email: "jane@example.com", Password: "password123", Role: moozo.RoleOrganizer})
+	if !errors.Is(err, ErrSignupEmailNotSent) || !errors.Is(err, errBoom) {
+		t.Fatalf("Execute() error = %v, want %v wrapping %v", err, ErrSignupEmailNotSent, errBoom)
+	}
+	if len(repo.Users()) != 1 {
+		t.Error("account not created")
+	}
+}
+
+// registerTaken signs up with jane's email, in another case. A taken email
+// must look like success to the caller; only the email sent differs, and it
+// goes to the address owner.
+func registerTaken(t *testing.T, repo *moozotest.Repository, mailer *moozotest.Mailer) {
+	t.Helper()
+	_, err := newRegister(repo, mailer).Execute(t.Context(),
+		RegisterUser{Email: "JANE@example.com", Password: "another password", Role: moozo.RoleProvider})
+	if err != nil {
+		t.Fatalf("Execute() error = %v, want nil", err)
+	}
+}
+
+// An active account gets a notice, once per cooldown.
+func TestRegisterUserTakenByActiveAccount(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
+		jane := newJane(t, repo)
+
+		for range 3 {
+			registerTaken(t, repo, mailer)
+		}
+		if got := mailer.SentSignupAttempts(); len(got) != 1 || got[0] != jane.Email {
+			t.Fatalf("notices = %v, want one to %s", got, jane.Email)
+		}
+		time.Sleep(ResendCooldown)
+		registerTaken(t, repo, mailer)
+		if got := mailer.SentSignupAttempts(); len(got) != 2 {
+			t.Errorf("after the cooldown: %d notices, want 2", len(got))
+		}
+		if users := repo.Users(); len(users) != 1 || users[0] != jane || len(mailer.Sent()) != 0 {
+			t.Error("existing account was changed or duplicated, or a code was sent")
+		}
+	})
+}
+
+// A pending account gets a new code, once per cooldown.
+func TestRegisterUserTakenByPendingAccount(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{}
+		jane, _ := newPendingJane(t, repo)
+
+		registerTaken(t, repo, mailer)
+		if sent := mailer.Sent(); len(sent) != 0 {
+			t.Fatalf("within the cooldown: sent %+v, want nothing", sent)
+		}
+		time.Sleep(ResendCooldown)
+		registerTaken(t, repo, mailer)
+		assertCodeSent(t, jane, repo, mailer)
+		if len(mailer.SentSignupAttempts()) != 0 {
+			t.Error("pending account got a signup notice")
+		}
+	})
+}
+
+func TestRegisterUserTakenMailFailure(t *testing.T) {
+	repo, mailer := &moozotest.Repository{}, &moozotest.Mailer{Err: errBoom}
+	newJane(t, repo)
+
+	_, err := newRegister(repo, mailer).Execute(t.Context(),
+		RegisterUser{Email: "jane@example.com", Password: "another password", Role: moozo.RoleProvider})
+	if !errors.Is(err, ErrSignupEmailNotSent) {
+		t.Errorf("Execute() error = %v, want %v", err, ErrSignupEmailNotSent)
 	}
 }
 

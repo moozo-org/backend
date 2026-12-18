@@ -3,7 +3,7 @@ post:
   tags:
     - Accounts
   summary: Create an account
-  description: "Self-service sign-up. Only the organizer and provider roles can be requested here; admin accounts cannot be created through this route. The account starts pending and a six-digit code is emailed to it; send it to POST /auth/verify before logging in."
+  description: "Self-service sign-up. Only the organizer and provider roles can be requested here; admin accounts cannot be created through this route. Always 202 for a valid request, whether or not the email is taken, so the route does not reveal which emails are registered; only the email sent differs. A new address gets a pending account and a six-digit code to send to POST /auth/verify before logging in, a pending account a new code, and an active account a notice that someone tried to sign up with it. At most one email per minute is sent to an address."
   security: []
   requestBody:
     required: true
@@ -12,16 +12,10 @@ post:
         schema:
           $ref: ../components/schemas/RegisterRequest.yaml
   responses:
-    "201":
-      description: Created
-      content:
-        application/json:
-          schema:
-            $ref: ../components/schemas/User.yaml
+    "202":
+      description: Accepted; check your email
     "400":
       $ref: ../components/responses/BadRequest.yaml
-    "409":
-      $ref: ../components/responses/Conflict.yaml
     "429":
       $ref: ../components/responses/TooManyRequests.yaml
     default:

@@ -15,7 +15,7 @@ type Application struct {
 }
 
 type Commands struct {
-	RegisterUser CommandHandler[command.RegisterUser, *moozo.User]
+	RegisterUser CommandHandler[command.RegisterUser, struct{}]
 	Login        CommandHandler[command.Login, *command.LoginResult]
 	Logout       CommandHandler[command.Logout, struct{}]
 
@@ -36,11 +36,12 @@ func New(
 	sessions moozo.SessionRepository,
 	codes moozo.VerificationCodeRepository,
 	resetCodes moozo.PasswordResetCodeRepository,
+	limiter moozo.RateLimiter,
 	mailer moozo.Mailer,
 ) Application {
 	return Application{
 		Commands: Commands{
-			RegisterUser: command.NewRegisterUserHandler(users, codes, mailer),
+			RegisterUser: command.NewRegisterUserHandler(users, codes, limiter, mailer),
 			Login:        command.NewLoginHandler(users, sessions),
 			Logout:       command.NewLogoutHandler(sessions),
 

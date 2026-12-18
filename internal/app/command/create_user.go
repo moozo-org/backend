@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,6 +32,10 @@ func NewCreateUserHandler(users moozo.UserRepository) CreateUserHandler {
 // Execute returns the created user. It returns moozo.ErrEmailTaken when the
 // email is in use.
 func (h CreateUserHandler) Execute(ctx context.Context, cmd CreateUser) (*moozo.User, error) {
+	email, err := moozo.NormalizeEmail(cmd.Email)
+	if err != nil {
+		return nil, ErrInvalidEmail
+	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(cmd.Password), bcrypt.DefaultCost)
 	if errors.Is(err, bcrypt.ErrPasswordTooLong) {
 		return nil, ErrPasswordTooLong
@@ -51,7 +54,7 @@ func (h CreateUserHandler) Execute(ctx context.Context, cmd CreateUser) (*moozo.
 	now := time.Now().UTC().Truncate(time.Millisecond)
 	u := &moozo.User{
 		ID:           id,
-		Email:        normalizeEmail(cmd.Email),
+		Email:        email,
 		PasswordHash: string(hash),
 		Role:         cmd.Role,
 		Status:       cmd.Status,
@@ -65,7 +68,16 @@ func (h CreateUserHandler) Execute(ctx context.Context, cmd CreateUser) (*moozo.
 	return u, nil
 }
 
-// normalizeEmail is the form emails are stored and looked up in.
-func normalizeEmail(email string) string {
-	return strings.ToLower(strings.TrimSpace(email))
+// ErrInvalidEmail is returned for an email moozo.NormalizeEmail rejects.
+var ErrInvalidEmail = fmt.Errorf("%w: %w", ErrInvalidInput, moozo.ErrInvalidEmail)
+
+// findUserByEmail looks an account up by the normalized email. An email
+// moozo.NormalizeEmail rejects cannot have an account, so it is
+// moozo.ErrUserNotFound like an unknown one.
+func findUserByEmail(ctx context.Context, users moozo.UserRepository, email string) (*moozo.User, error) {
+	email, err := moozo.NormalizeEmail(email)
+	if err != nil {
+		return nil, moozo.ErrUserNotFound
+	}
+	return users.FindUserByEmail(ctx, email)
 }
