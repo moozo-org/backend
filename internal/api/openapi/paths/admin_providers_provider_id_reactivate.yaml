@@ -5,9 +5,9 @@ post:
   tags:
     - Administration
   summary: Reactivate a suspended provider
-  description: "Only a suspended provider. Requires role: admin."
+  description: "Only a suspended provider."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -17,8 +17,6 @@ post:
             $ref: ../components/schemas/Provider.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     "409":

@@ -3,9 +3,9 @@ get:
   tags:
     - Administration
   summary: List reported reviews
-  description: "Most reported first, with the report reasons. Requires role: admin."
+  description: "Most reported first, with the report reasons."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   parameters:
     - $ref: ../components/parameters/Page.yaml
     - $ref: ../components/parameters/PageSize.yaml
@@ -20,7 +20,5 @@ get:
       $ref: ../components/responses/BadRequest.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     default:
       $ref: ../components/responses/Error.yaml

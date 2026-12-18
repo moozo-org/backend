@@ -5,9 +5,9 @@ post:
   tags:
     - Administration
   summary: Validate a provider
-  description: "Only a pending provider. The provider is notified and the action is logged. Requires role: admin."
+  description: "Only a pending provider. The provider is notified and the action is logged."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -17,8 +17,6 @@ post:
             $ref: ../components/schemas/Provider.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     "409":

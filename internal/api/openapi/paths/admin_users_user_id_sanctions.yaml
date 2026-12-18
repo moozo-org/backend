@@ -5,9 +5,9 @@ get:
   tags:
     - Administration
   summary: List the sanctions of a user
-  description: "Newest first, expired sanctions are flagged. Requires role: admin."
+  description: "Newest first, expired sanctions are flagged."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -19,8 +19,6 @@ get:
               $ref: ../components/schemas/Sanction.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     default:

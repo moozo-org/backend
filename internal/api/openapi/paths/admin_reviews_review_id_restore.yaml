@@ -5,9 +5,9 @@ post:
   tags:
     - Administration
   summary: Restore a hidden review
-  description: "Only a hidden review. Requires role: admin."
+  description: "Only a hidden review."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -17,8 +17,6 @@ post:
             $ref: ../components/schemas/Review.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     "409":

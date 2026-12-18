@@ -78,6 +78,10 @@ npm ci             # once, installs the pinned redocly
 go generate ./...
 ```
 
+The admin API is meant for an internal-only app, with no login: each admin
+account is seeded with its own token, sent as `X-Admin-Token` (`adminToken` in
+the spec). Neither the admin server nor the token seeding is built yet.
+
 `server.yaml`, `admin_server.yaml` and `internal_server.yaml` share `paths/` and
 `components/`; each path file is referenced by exactly one of them. Only
 `server.yaml` is bundled and generated today.

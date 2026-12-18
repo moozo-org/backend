@@ -5,16 +5,14 @@ delete:
   tags:
     - Administration
   summary: Delete a service
-  description: "Soft delete: status becomes deleted. Requires role: admin."
+  description: "Soft delete: status becomes deleted."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "204":
       description: No content
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     default:

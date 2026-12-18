@@ -3,9 +3,8 @@ get:
   tags:
     - Administration
   summary: Count reviews by status
-  description: "Requires role: admin."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -15,7 +14,5 @@ get:
             $ref: ../components/schemas/ReviewCounts.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     default:
       $ref: ../components/responses/Error.yaml

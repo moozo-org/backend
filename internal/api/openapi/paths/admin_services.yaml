@@ -3,9 +3,8 @@ get:
   tags:
     - Administration
   summary: List services
-  description: "Requires role: admin."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   parameters:
     - name: status
       in: query
@@ -30,7 +29,5 @@ get:
       $ref: ../components/responses/BadRequest.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     default:
       $ref: ../components/responses/Error.yaml

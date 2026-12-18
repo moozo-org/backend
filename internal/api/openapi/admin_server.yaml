@@ -3,8 +3,10 @@ info:
   title: Moozo Admin API
   version: "1.0.0"
   description: >
-    Moderation and back-office routes, for admin accounts only. Admins log in
-    with POST /auth/login of the public API and send that session token here.
+    Moderation and back-office routes, for an internal-only app. Never route it
+    publicly. There is no login: each admin account is seeded in the database
+    with its own token, sent on every request. The token identifies the admin,
+    whose id is recorded as admin_id on every moderation action.
 servers:
   - url: /
 tags:
@@ -55,7 +57,10 @@ paths:
     $ref: paths/admin_payments_payment_id_refund.yaml
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      description: Session token from POST /auth/login.
+    adminToken:
+      type: apiKey
+      in: header
+      name: X-Admin-Token
+      description: >
+        Token of a seeded admin account. The database keeps only its hash.
+        Unknown and revoked tokens get a 401.

@@ -5,9 +5,8 @@ get:
   tags:
     - Administration
   summary: Get a review file
-  description: "Requires role: admin."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -17,8 +16,6 @@ get:
             $ref: ../components/schemas/ReviewDetail.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     default:
@@ -28,16 +25,14 @@ delete:
   tags:
     - Administration
   summary: Delete a review permanently
-  description: "Irreversible hard delete, logged in the audit journal. Requires role: admin."
+  description: "Irreversible hard delete, logged in the audit journal."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "204":
       description: No content
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     default:

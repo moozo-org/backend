@@ -5,9 +5,9 @@ post:
   tags:
     - Administration
   summary: Hide a review
-  description: "Only a published or reported review. Requires role: admin."
+  description: "Only a published or reported review."
   security:
-    - bearerAuth: [admin]
+    - adminToken: []
   responses:
     "200":
       description: OK
@@ -17,8 +17,6 @@ post:
             $ref: ../components/schemas/Review.yaml
     "401":
       $ref: ../components/responses/Unauthorized.yaml
-    "403":
-      $ref: ../components/responses/Forbidden.yaml
     "404":
       $ref: ../components/responses/NotFound.yaml
     "409":
