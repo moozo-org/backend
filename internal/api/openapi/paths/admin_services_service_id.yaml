@@ -1,0 +1,19 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+delete:
+  operationId: deleteService
+  tags:
+    - Administration
+  summary: Delete a service
+  description: "Soft delete: status becomes deleted."
+  security:
+    - adminToken: []
+  responses:
+    "204":
+      description: No content
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

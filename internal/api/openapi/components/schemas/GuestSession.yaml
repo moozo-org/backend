@@ -1,0 +1,14 @@
+type: object
+required:
+  - token
+  - expires_at
+  - guest
+properties:
+  token:
+    type: string
+    description: Opaque token for the X-Guest-Token header, valid for this event only. It cannot be retrieved again.
+  expires_at:
+    type: string
+    format: date-time
+  guest:
+    $ref: ./Guest.yaml

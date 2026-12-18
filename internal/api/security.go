@@ -36,6 +36,13 @@ func (h *Handler) HandleBearerAuth(ctx context.Context, _ generated.OperationNam
 	return context.WithValue(ctx, sessionKey{}, s), nil
 }
 
+// HandleGuestAuth authenticates the X-Guest-Token of operations open to event
+// guests. Guest sessions are not implemented yet, so every guest token is
+// rejected; organizers still get through with bearerAuth.
+func (h *Handler) HandleGuestAuth(ctx context.Context, _ generated.OperationName, _ generated.GuestAuth) (context.Context, error) {
+	return ctx, query.ErrUnauthenticated
+}
+
 // allowed reports whether role may call an operation restricted to roles. An
 // operation that lists no roles is open to every authenticated user. There is
 // no implicit superuser: admins need to be listed like any other role.

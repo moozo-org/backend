@@ -1,0 +1,25 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: validateService
+  tags:
+    - Administration
+  summary: Validate a service
+  description: "Only a service pending validation."
+  security:
+    - adminToken: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Service.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

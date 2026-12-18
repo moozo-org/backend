@@ -1,13 +1,15 @@
 post:
   operationId: logout
+  tags:
+    - Accounts
   summary: End the current session
-  description: Revokes the bearer token immediately.
+  description: "Revokes the bearer token immediately."
   security:
     - bearerAuth: []
   responses:
-    '204':
-      description: Session ended
-    '401':
+    "204":
+      description: No content
+    "401":
       $ref: ../components/responses/Unauthorized.yaml
     default:
       $ref: ../components/responses/Error.yaml

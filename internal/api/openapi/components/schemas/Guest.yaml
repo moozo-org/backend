@@ -1,0 +1,29 @@
+type: object
+required:
+  - id
+  - event_id
+  - name
+  - email
+  - rsvp_status
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  table_id:
+    type: string
+    format: uuid
+    description: Absent when the guest has no table.
+  name:
+    type: string
+  email:
+    type: string
+    format: email
+    maxLength: 254
+  phone:
+    type: string
+    description: E.164, such as +33612345678. Needed for SMS.
+  rsvp_status:
+    $ref: ./RsvpStatus.yaml

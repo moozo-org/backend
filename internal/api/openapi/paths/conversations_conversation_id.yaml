@@ -1,0 +1,32 @@
+parameters:
+  - $ref: ../components/parameters/ConversationId.yaml
+put:
+  operationId: tagConversation
+  tags:
+    - Messaging
+  summary: Tag a conversation with an event
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/TagConversationRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Conversation.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

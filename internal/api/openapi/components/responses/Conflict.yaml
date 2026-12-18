@@ -1,4 +1,4 @@
-description: The resource already exists
+description: Conflicts with the current state, such as a duplicate or a transition the resource's status does not allow
 content:
   application/json:
     schema:

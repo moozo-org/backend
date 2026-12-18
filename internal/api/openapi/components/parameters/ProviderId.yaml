@@ -1,0 +1,7 @@
+name: provider_id
+in: path
+required: true
+description: "Provider.id, the provider profile, not its user id."
+schema:
+  type: string
+  format: uuid

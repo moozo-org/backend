@@ -1,0 +1,12 @@
+type: object
+description: Every field is optional; only the fields sent change.
+properties:
+  last_name:
+    type: string
+    minLength: 1
+  first_name:
+    type: string
+    minLength: 1
+  phone:
+    type: string
+    description: E.164, such as +33612345678. An empty string removes it.

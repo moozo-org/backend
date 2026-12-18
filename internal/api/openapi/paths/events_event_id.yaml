@@ -1,0 +1,58 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+get:
+  operationId: getEvent
+  tags:
+    - Events
+  summary: Get an event
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Event.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+put:
+  operationId: updateEvent
+  tags:
+    - Events
+  summary: Update an event
+  description: "Only an active event. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/UpdateEventRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Event.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

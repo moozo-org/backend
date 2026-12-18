@@ -1,0 +1,25 @@
+parameters:
+  - $ref: ../components/parameters/ReviewId.yaml
+post:
+  operationId: restoreReview
+  tags:
+    - Administration
+  summary: Restore a hidden review
+  description: "Only a hidden review."
+  security:
+    - adminToken: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Review.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

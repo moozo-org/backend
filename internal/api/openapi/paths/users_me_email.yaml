@@ -1,0 +1,25 @@
+post:
+  operationId: requestEmailChange
+  tags:
+    - Accounts
+  summary: Start changing my email
+  description: "Confirms with the current password and sends a 6-digit code to the new address; the email changes only once POST /users/me/email/verify confirms it. Always 204 for a correct password, even if the new address is taken, so the route does not reveal which emails are registered. Codes expire after 15 minutes and are invalidated after 5 wrong attempts; requesting a new code invalidates the previous one."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/EmailChangeRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

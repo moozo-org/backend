@@ -30,11 +30,38 @@ func ErrorHandler(logger *zap.Logger, production bool) ogenerrors.ErrorHandler {
 
 // errorBody attaches err.Error() as debug detail outside production only.
 func errorBody(code int, err error, production bool) generated.Error {
-	body := generated.Error{ErrorMessage: http.StatusText(code)}
+	body := generated.Error{Code: errorCode(code), ErrorMessage: http.StatusText(code)}
 	if !production {
 		body.Debug = generated.NewOptString(err.Error())
 	}
 	return body
+}
+
+// errorCode is the generic code of a status, for errors no handler gave a more
+// specific one.
+func errorCode(status int) generated.ErrorCode {
+	switch status {
+	case http.StatusUnauthorized:
+		return generated.ErrorCodeUnauthenticated
+	case http.StatusForbidden:
+		return generated.ErrorCodeForbidden
+	case http.StatusNotFound:
+		return generated.ErrorCodeNotFound
+	case http.StatusConflict:
+		return generated.ErrorCodeConflict
+	case http.StatusRequestEntityTooLarge:
+		return generated.ErrorCodePayloadTooLarge
+	case http.StatusUnsupportedMediaType:
+		return generated.ErrorCodeUnsupportedMediaType
+	case http.StatusTooManyRequests:
+		return generated.ErrorCodeRateLimited
+	case http.StatusNotImplemented:
+		return generated.ErrorCodeNotImplemented
+	}
+	if status < http.StatusInternalServerError {
+		return generated.ErrorCodeInvalidRequest
+	}
+	return generated.ErrorCodeInternalError
 }
 
 func writeError(w http.ResponseWriter, code int, body generated.Error) {
@@ -45,7 +72,7 @@ func writeError(w http.ResponseWriter, code int, body generated.Error) {
 
 	payload, err := body.MarshalJSON()
 	if err != nil {
-		code, payload = http.StatusInternalServerError, []byte(`{"error_message":"Internal Server Error"}`)
+		code, payload = http.StatusInternalServerError, []byte(`{"code":"internal_error","error_message":"Internal Server Error"}`)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)

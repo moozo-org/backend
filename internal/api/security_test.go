@@ -3,6 +3,7 @@ package api
 import (
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 	"time"
@@ -67,6 +68,21 @@ func TestNewErrorSecurityFailures(t *testing.T) {
 	}
 }
 
+// Guest sessions are not implemented yet: a guest token must be refused, not
+// reach the route (which would answer 501 today, and real data later).
+func TestGuestTokenRejected(t *testing.T) {
+	srv := newTestServer(t, &moozotest.Repository{})
+
+	req := httptest.NewRequest(http.MethodGet, "/events/"+uuid.NewString()+"/room", nil)
+	req.Header.Set("X-Guest-Token", "any-token")
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("status = %d, want 401; body = %s", rec.Code, rec.Body)
+	}
+}
+
 func TestHandleBearerAuthChecksRoles(t *testing.T) {
 	cases := map[string]struct {
 		role    moozo.Role
@@ -74,9 +90,9 @@ func TestHandleBearerAuthChecksRoles(t *testing.T) {
 		wantErr error
 	}{
 		"no roles listed":    {role: moozo.RoleProvider},
-		"role listed":        {role: moozo.RolePlanner, allowed: []string{"planner"}},
-		"one of several":     {role: moozo.RoleAdmin, allowed: []string{"planner", "admin"}},
-		"role not listed":    {role: moozo.RoleProvider, allowed: []string{"planner"}, wantErr: ErrForbidden},
+		"role listed":        {role: moozo.RoleOrganizer, allowed: []string{"organizer"}},
+		"one of several":     {role: moozo.RoleAdmin, allowed: []string{"organizer", "admin"}},
+		"role not listed":    {role: moozo.RoleProvider, allowed: []string{"organizer"}, wantErr: ErrForbidden},
 		"admin not implicit": {role: moozo.RoleAdmin, allowed: []string{"provider"}, wantErr: ErrForbidden},
 	}
 
@@ -106,17 +122,25 @@ func TestHandleBearerAuthChecksRoles(t *testing.T) {
 
 // A role misspelled in the spec would lock everyone out of the operation.
 func TestSpecSecurityRolesAreDomainRoles(t *testing.T) {
+	// A path item also holds parameters, so only its methods are decoded.
 	var spec struct {
-		Paths map[string]map[string]struct {
-			Security []map[string][]string `yaml:"security"`
-		} `yaml:"paths"`
+		Paths map[string]map[string]yaml.Node `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(specFile, &spec); err != nil {
 		t.Fatal(err)
 	}
 
-	for path, ops := range spec.Paths {
-		for method, op := range ops {
+	for path, item := range spec.Paths {
+		for method, node := range item {
+			if !slices.Contains([]string{"get", "put", "post", "patch", "delete"}, method) {
+				continue
+			}
+			var op struct {
+				Security []map[string][]string `yaml:"security"`
+			}
+			if err := node.Decode(&op); err != nil {
+				t.Fatal(err)
+			}
 			for _, requirement := range op.Security {
 				for scheme, roles := range requirement {
 					for _, r := range roles {
@@ -127,5 +151,38 @@ func TestSpecSecurityRolesAreDomainRoles(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// The spec's "Requires role" routes carry bearerAuth scopes, so the role guard
+// stops other roles before the handler, even while it is a 501 stub.
+func TestSpecRolesAreEnforced(t *testing.T) {
+	cases := map[string]struct {
+		role moozo.Role
+		want int
+	}{
+		"organizer reaches the handler": {role: moozo.RoleOrganizer, want: http.StatusNotImplemented},
+		"provider is refused":           {role: moozo.RoleProvider, want: http.StatusForbidden},
+		"admin is not implicit":         {role: moozo.RoleAdmin, want: http.StatusForbidden},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo := &moozotest.Repository{}
+			token, hash := moozo.NewSessionToken()
+			err := repo.CreateSession(t.Context(), &moozo.Session{
+				TokenHash: hash, UserID: uuid.Must(uuid.NewV7()), Role: tc.role, ExpiresAt: time.Now().Add(time.Hour),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			req := httptest.NewRequest(http.MethodGet, "/events", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			newTestServer(t, repo).ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Errorf("GET /events as %s: status = %d, want %d", tc.role, rec.Code, tc.want)
+			}
+		})
 	}
 }

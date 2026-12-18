@@ -1,0 +1,8 @@
+type: object
+description: png, webp or jpg, up to the maximum size.
+required:
+  - file
+properties:
+  file:
+    type: string
+    format: binary

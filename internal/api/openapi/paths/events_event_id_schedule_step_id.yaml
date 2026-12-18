@@ -1,0 +1,77 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+  - $ref: ../components/parameters/StepId.yaml
+get:
+  operationId: getProgramStep
+  tags:
+    - Events
+  summary: Get a schedule step
+  description: "For the organizer and the guests of the event (X-Guest-Token)."
+  security:
+    - bearerAuth: [organizer]
+    - guestAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ProgramStep.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+put:
+  operationId: updateProgramStep
+  tags:
+    - Events
+  summary: Update a schedule step
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ProgramStepRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ProgramStep.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+delete:
+  operationId: deleteProgramStep
+  tags:
+    - Events
+  summary: Delete a schedule step
+  description: "Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  responses:
+    "204":
+      description: No content
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

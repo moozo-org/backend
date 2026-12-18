@@ -1,0 +1,14 @@
+type: object
+required:
+  - user_id
+  - type
+  - target_id
+properties:
+  user_id:
+    type: string
+    format: uuid
+  type:
+    $ref: ./NotificationType.yaml
+  target_id:
+    type: string
+    format: uuid

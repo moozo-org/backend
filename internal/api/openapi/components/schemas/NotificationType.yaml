@@ -1,0 +1,6 @@
+type: string
+description: Kind of in-app notification.
+enum:
+  - message
+  - event
+  - photo

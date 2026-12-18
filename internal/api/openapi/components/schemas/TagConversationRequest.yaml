@@ -1,0 +1,6 @@
+type: object
+description: Omit event_id to remove the tag.
+properties:
+  event_id:
+    type: string
+    format: uuid

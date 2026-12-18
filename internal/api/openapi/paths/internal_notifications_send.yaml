@@ -1,0 +1,23 @@
+post:
+  operationId: sendNotification
+  tags:
+    - Internal
+  summary: Send a notification (internal webhook)
+  description: "Between services only, authenticated by the shared X-Internal-Key."
+  security:
+    - internalApiKey: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SendNotificationRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

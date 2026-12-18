@@ -1,0 +1,15 @@
+type: object
+required:
+  - pending
+  - reported
+  - published
+  - hidden
+properties:
+  pending:
+    type: integer
+  reported:
+    type: integer
+  published:
+    type: integer
+  hidden:
+    type: integer

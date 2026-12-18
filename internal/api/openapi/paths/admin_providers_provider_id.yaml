@@ -1,0 +1,22 @@
+parameters:
+  - $ref: ../components/parameters/ProviderId.yaml
+get:
+  operationId: getProvider
+  tags:
+    - Administration
+  summary: Get a provider file
+  security:
+    - adminToken: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ProviderDetail.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

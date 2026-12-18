@@ -1,0 +1,5 @@
+description: The file type is not accepted
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml

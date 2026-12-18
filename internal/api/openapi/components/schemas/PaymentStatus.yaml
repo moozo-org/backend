@@ -1,0 +1,6 @@
+type: string
+description: Payment state.
+enum:
+  - completed
+  - refunded
+  - partially_refunded

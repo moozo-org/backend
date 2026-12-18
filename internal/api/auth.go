@@ -21,9 +21,9 @@ func (h *Handler) Register(ctx context.Context, req *generated.RegisterRequest) 
 	})
 	switch {
 	case errors.Is(err, command.ErrInvalidInput):
-		return &generated.RegisterBadRequest{ErrorMessage: err.Error()}, nil
+		return &generated.RegisterBadRequest{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
 	case errors.Is(err, moozo.ErrEmailTaken):
-		return &generated.RegisterConflict{ErrorMessage: http.StatusText(http.StatusConflict)}, nil
+		return &generated.RegisterConflict{Code: generated.ErrorCodeEmailTaken, ErrorMessage: http.StatusText(http.StatusConflict)}, nil
 	case errors.Is(err, command.ErrVerificationNotSent):
 		// The account exists, so failing would make a retry hit 409; the user
 		// can ask for another code instead.
@@ -44,9 +44,9 @@ func (h *Handler) Login(ctx context.Context, req *generated.LoginRequest) (gener
 	})
 	switch {
 	case errors.Is(err, command.ErrInvalidCredentials):
-		return &generated.LoginUnauthorized{ErrorMessage: err.Error()}, nil
+		return &generated.LoginUnauthorized{Code: generated.ErrorCodeInvalidCredentials, ErrorMessage: err.Error()}, nil
 	case errors.Is(err, command.ErrEmailNotVerified):
-		return &generated.LoginForbidden{ErrorMessage: err.Error()}, nil
+		return &generated.LoginForbidden{Code: generated.ErrorCodeAccountNotVerified, ErrorMessage: err.Error()}, nil
 	case err != nil:
 		return nil, err
 	}
@@ -72,7 +72,7 @@ func (h *Handler) Logout(ctx context.Context) (generated.LogoutRes, error) {
 func (h *Handler) VerifyEmail(ctx context.Context, req *generated.VerifyEmailRequest) (generated.VerifyEmailRes, error) {
 	_, err := h.app.Commands.VerifyEmail.Execute(ctx, command.VerifyEmail{Email: req.Email, Code: req.Code})
 	if errors.Is(err, command.ErrInvalidVerificationCode) {
-		return &generated.Error{ErrorMessage: err.Error()}, nil
+		return &generated.Error{Code: generated.ErrorCodeInvalidCode, ErrorMessage: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -80,9 +80,11 @@ func (h *Handler) VerifyEmail(ctx context.Context, req *generated.VerifyEmailReq
 	return &generated.VerifyEmailNoContent{}, nil
 }
 
-func (h *Handler) ResendVerification(ctx context.Context, req *generated.ResendVerificationRequest) error {
-	_, err := h.app.Commands.ResendVerification.Execute(ctx, command.ResendVerification{Email: req.Email})
-	return err
+func (h *Handler) ResendVerification(ctx context.Context, req *generated.ResendVerificationRequest) (generated.ResendVerificationRes, error) {
+	if _, err := h.app.Commands.ResendVerification.Execute(ctx, command.ResendVerification{Email: req.Email}); err != nil {
+		return nil, err
+	}
+	return &generated.ResendVerificationAccepted{}, nil
 }
 
 func userResponse(u *moozo.User) generated.User {
@@ -95,9 +97,11 @@ func userResponse(u *moozo.User) generated.User {
 	}
 }
 
-func (h *Handler) ForgotPassword(ctx context.Context, req *generated.ForgotPasswordRequest) error {
-	_, err := h.app.Commands.ForgotPassword.Execute(ctx, command.ForgotPassword{Email: req.Email})
-	return err
+func (h *Handler) ForgotPassword(ctx context.Context, req *generated.ForgotPasswordRequest) (generated.ForgotPasswordRes, error) {
+	if _, err := h.app.Commands.ForgotPassword.Execute(ctx, command.ForgotPassword{Email: req.Email}); err != nil {
+		return nil, err
+	}
+	return &generated.ForgotPasswordAccepted{}, nil
 }
 
 func (h *Handler) ResetPassword(ctx context.Context, req *generated.ResetPasswordRequest) (generated.ResetPasswordRes, error) {
@@ -106,10 +110,12 @@ func (h *Handler) ResetPassword(ctx context.Context, req *generated.ResetPasswor
 		Code:        req.Code,
 		NewPassword: req.NewPassword,
 	})
-	if errors.Is(err, command.ErrInvalidResetCode) || errors.Is(err, command.ErrInvalidInput) {
-		return &generated.Error{ErrorMessage: err.Error()}, nil
-	}
-	if err != nil {
+	switch {
+	case errors.Is(err, command.ErrInvalidResetCode):
+		return &generated.Error{Code: generated.ErrorCodeInvalidCode, ErrorMessage: err.Error()}, nil
+	case errors.Is(err, command.ErrInvalidInput):
+		return &generated.Error{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
+	case err != nil:
 		return nil, err
 	}
 	return &generated.ResetPasswordNoContent{}, nil
@@ -128,9 +134,9 @@ func (h *Handler) ChangePassword(ctx context.Context, req *generated.ChangePassw
 	})
 	switch {
 	case errors.Is(err, command.ErrWrongPassword):
-		return &generated.ChangePasswordForbidden{ErrorMessage: err.Error()}, nil
+		return &generated.ChangePasswordForbidden{Code: generated.ErrorCodeInvalidCredentials, ErrorMessage: err.Error()}, nil
 	case errors.Is(err, command.ErrInvalidInput):
-		return &generated.ChangePasswordBadRequest{ErrorMessage: err.Error()}, nil
+		return &generated.ChangePasswordBadRequest{Code: generated.ErrorCodeInvalidRequest, ErrorMessage: err.Error()}, nil
 	case err != nil:
 		return nil, err
 	}

@@ -12,3 +12,6 @@ compose.override.yaml
 
 # Node build tooling
 node_modules/
+
+# macOS
+.DS_Store

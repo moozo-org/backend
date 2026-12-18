@@ -1,0 +1,56 @@
+parameters:
+  - $ref: ../components/parameters/ServiceId.yaml
+get:
+  operationId: listServiceReviews
+  tags:
+    - Reviews
+  summary: List the published reviews of a service
+  description: "Newest first."
+  security: []
+  parameters:
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PageSize.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ReviewPage.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: createReview
+  tags:
+    - Reviews
+  summary: Publish a review
+  description: "Only by an organizer who paid this service (403 with code purchase_required otherwise), and refused with 403 and code reviews_suspended while the right to publish reviews is suspended. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/ReviewRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Review.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

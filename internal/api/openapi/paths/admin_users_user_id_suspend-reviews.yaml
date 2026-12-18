@@ -1,0 +1,30 @@
+parameters:
+  - $ref: ../components/parameters/UserId.yaml
+post:
+  operationId: suspendUserReviews
+  tags:
+    - Administration
+  summary: Suspend the right to publish reviews
+  security:
+    - adminToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SuspendReviewsRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Sanction.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

@@ -1,0 +1,22 @@
+parameters:
+  - $ref: ../components/parameters/PaymentId.yaml
+get:
+  operationId: getPayment
+  tags:
+    - Payments
+  summary: Get a payment
+  security:
+    - bearerAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Payment.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

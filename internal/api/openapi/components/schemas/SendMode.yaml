@@ -1,0 +1,6 @@
+type: string
+description: Channel used to reach guests.
+enum:
+  - email
+  - sms
+  - email_sms

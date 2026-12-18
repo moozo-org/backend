@@ -1,0 +1,16 @@
+type: object
+description: Centre of the table in metres from the room's top-left corner, on floor 1 to floor_count.
+required:
+  - x
+  - y
+  - floor
+properties:
+  x:
+    type: number
+    minimum: 0
+  y:
+    type: number
+    minimum: 0
+  floor:
+    type: integer
+    minimum: 1

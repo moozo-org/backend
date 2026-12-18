@@ -11,6 +11,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 
+	"moozo/internal/api/openapi/generated"
 	"moozo/internal/app"
 	"moozo/moozo/moozotest"
 )
@@ -81,5 +82,59 @@ func TestNewErrorRespectsProduction(t *testing.T) {
 	payload, _ = got.Response.MarshalJSON()
 	if !strings.Contains(string(payload), "secret") {
 		t.Fatalf("detail missing outside production: %s", payload)
+	}
+}
+
+func TestErrorCodeByStatus(t *testing.T) {
+	cases := map[int]generated.ErrorCode{
+		http.StatusBadRequest:            generated.ErrorCodeInvalidRequest,
+		http.StatusUnauthorized:          generated.ErrorCodeUnauthenticated,
+		http.StatusForbidden:             generated.ErrorCodeForbidden,
+		http.StatusNotFound:              generated.ErrorCodeNotFound,
+		http.StatusConflict:              generated.ErrorCodeConflict,
+		http.StatusRequestEntityTooLarge: generated.ErrorCodePayloadTooLarge,
+		http.StatusUnsupportedMediaType:  generated.ErrorCodeUnsupportedMediaType,
+		http.StatusTooManyRequests:       generated.ErrorCodeRateLimited,
+		http.StatusNotImplemented:        generated.ErrorCodeNotImplemented,
+		http.StatusInternalServerError:   generated.ErrorCodeInternalError,
+		http.StatusServiceUnavailable:    generated.ErrorCodeInternalError,
+	}
+	for status, want := range cases {
+		if got := errorCode(status); got != want {
+			t.Errorf("errorCode(%d) = %q, want %q", status, got, want)
+		}
+		// Every generic code must be a value the spec allows.
+		if err := want.Validate(); err != nil {
+			t.Errorf("%q: %v", want, err)
+		}
+	}
+}
+
+// Clients switch on code, so every error response must carry the right one.
+func TestErrorResponsesCarryCode(t *testing.T) {
+	srv := newTestServer(t, withUser(t, "jane@example.com", "correct horse"))
+
+	cases := map[string]struct {
+		path, body string
+		want       generated.ErrorCode
+	}{
+		"wrong password": {"/auth/login", `{"email":"jane@example.com","password":"wrong horse"}`, generated.ErrorCodeInvalidCredentials},
+		"email taken": {"/auth/register",
+			`{"last_name":"Doe","first_name":"Jane","terms_accepted":true,"privacy_policy_accepted":true,"email":"jane@example.com","password":"password123","role":"organizer"}`,
+			generated.ErrorCodeEmailTaken},
+		"invalid body": {"/auth/login", `{"email":"jane"}`, generated.ErrorCodeInvalidRequest},
+		"no token":     {"/auth/logout", "", generated.ErrorCodeUnauthenticated},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			rec := serve(t, srv, tc.path, tc.body, "")
+			var got generated.Error
+			if err := got.UnmarshalJSON(rec.Body.Bytes()); err != nil {
+				t.Fatalf("decode %s: %v", rec.Body, err)
+			}
+			if got.Code != tc.want {
+				t.Errorf("code = %q, want %q; body = %s", got.Code, tc.want, rec.Body)
+			}
+		})
 	}
 }

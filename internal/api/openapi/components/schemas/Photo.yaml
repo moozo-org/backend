@@ -1,0 +1,24 @@
+type: object
+required:
+  - id
+  - event_id
+  - author_id
+  - url
+  - date
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  author_id:
+    type: string
+    format: uuid
+    description: Guest.id when a guest uploaded it, the organizer's User.id otherwise.
+  url:
+    type: string
+    format: uri
+  date:
+    type: string
+    format: date-time

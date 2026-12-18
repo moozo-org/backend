@@ -1,0 +1,18 @@
+get:
+  operationId: getReviewCounts
+  tags:
+    - Administration
+  summary: Count reviews by status
+  security:
+    - adminToken: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ReviewCounts.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

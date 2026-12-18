@@ -1,0 +1,7 @@
+name: user_id
+in: path
+required: true
+description: "User.id. For a provider, Provider.user.id."
+schema:
+  type: string
+  format: uuid

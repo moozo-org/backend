@@ -1,0 +1,25 @@
+parameters:
+  - $ref: ../components/parameters/ProviderId.yaml
+post:
+  operationId: suspendProvider
+  tags:
+    - Administration
+  summary: Suspend a provider
+  description: "Only a validated provider."
+  security:
+    - adminToken: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Provider.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

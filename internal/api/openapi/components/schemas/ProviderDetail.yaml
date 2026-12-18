@@ -1,0 +1,31 @@
+type: object
+description: id is the provider profile id, used wherever a provider_id appears; user.id is its account.
+required:
+  - id
+  - user
+  - moderation_status
+  - documents
+  - services
+  - history
+properties:
+  id:
+    type: string
+    format: uuid
+  user:
+    $ref: ./User.yaml
+  moderation_status:
+    $ref: ./ProviderStatus.yaml
+  refusal_reason:
+    type: string
+  documents:
+    type: array
+    items:
+      $ref: ./Document.yaml
+  services:
+    type: array
+    items:
+      $ref: ./Service.yaml
+  history:
+    type: array
+    items:
+      $ref: ./AdminAction.yaml

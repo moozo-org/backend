@@ -1,0 +1,28 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+  - $ref: ../components/parameters/ServiceId.yaml
+post:
+  operationId: requestService
+  tags:
+    - Service requests
+  summary: Request a service for an event
+  description: "The only way a service gets linked to an event. Created as pending and the provider is notified. 409 when the event already has a pending or accepted request for this service. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ServiceRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

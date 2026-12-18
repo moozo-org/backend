@@ -1,0 +1,21 @@
+type: object
+required:
+  - width
+  - length
+  - floor_count
+properties:
+  width:
+    type: number
+    minimum: 0.01
+    description: In metres.
+  length:
+    type: number
+    minimum: 0.01
+    description: In metres.
+  floor_count:
+    type: integer
+    minimum: 1
+  tables:
+    type: array
+    items:
+      $ref: ./TableRequest.yaml

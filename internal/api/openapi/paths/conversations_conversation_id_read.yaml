@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../components/parameters/ConversationId.yaml
+post:
+  operationId: markMessagesRead
+  tags:
+    - Messaging
+  summary: Mark messages as read
+  description: "Only the receiver can mark a message as read."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/MarkMessagesReadRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

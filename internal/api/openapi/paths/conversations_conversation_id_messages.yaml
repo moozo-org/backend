@@ -1,0 +1,73 @@
+parameters:
+  - $ref: ../components/parameters/ConversationId.yaml
+get:
+  operationId: listMessages
+  tags:
+    - Messaging
+  summary: List messages
+  description: "Newest first, paginated with a cursor. Reading does not mark messages read: use POST /conversations/{conversation_id}/read."
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      description: "next_cursor of the previous response, to get older messages."
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/MessageList.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: sendMessage
+  tags:
+    - Messaging
+  summary: Send a message
+  description: "Also available over the socket."
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SendMessageRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Message.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

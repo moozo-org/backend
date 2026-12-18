@@ -1,0 +1,17 @@
+type: object
+required:
+  - items
+  - page
+  - page_size
+  - total
+properties:
+  items:
+    type: array
+    items:
+      $ref: ./ServiceRequest.yaml
+  page:
+    type: integer
+  page_size:
+    type: integer
+  total:
+    type: integer

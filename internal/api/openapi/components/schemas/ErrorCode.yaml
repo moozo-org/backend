@@ -1,0 +1,25 @@
+type: string
+description: >
+  Machine-readable reason, stable across wording changes of error_message.
+  Routes document the specific codes they return; any other error gets the
+  generic code of its status.
+enum:
+  - invalid_request
+  - invalid_code
+  - invalid_credentials
+  - account_not_verified
+  - unauthenticated
+  - forbidden
+  - purchase_required
+  - reviews_suspended
+  - not_found
+  - conflict
+  - email_taken
+  - rsvp_disabled
+  - seating_plan_disabled
+  - table_full
+  - payload_too_large
+  - unsupported_media_type
+  - rate_limited
+  - internal_error
+  - not_implemented

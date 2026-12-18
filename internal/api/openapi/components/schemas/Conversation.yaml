@@ -1,0 +1,21 @@
+type: object
+description: A conversation between one organizer and one provider. event_id is an optional tag.
+required:
+  - id
+  - organizer_id
+  - provider_id
+properties:
+  id:
+    type: string
+    format: uuid
+  organizer_id:
+    type: string
+    format: uuid
+    description: User.id.
+  provider_id:
+    type: string
+    format: uuid
+    description: Provider.id.
+  event_id:
+    type: string
+    format: uuid

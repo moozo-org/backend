@@ -1,11 +1,10 @@
 post:
   operationId: verifyEmail
+  tags:
+    - Accounts
   summary: Verify an account's email
-  description: >
-    Activates a pending account with the six-digit code emailed at sign-up or
-    by POST /auth/resend-verification. Codes expire after 15 minutes and allow
-    5 attempts; after that, request a new one. Verifying an account that is
-    already active succeeds.
+  description: "Activates a pending account with the six-digit code emailed at sign-up or by POST /auth/resend-verification. Codes expire after 15 minutes and allow 5 attempts; after that, request a new one. An unknown email and a wrong or expired code get the same 400 with code invalid_code. Verifying an account that is already active succeeds."
+  security: []
   requestBody:
     required: true
     content:
@@ -13,9 +12,11 @@ post:
         schema:
           $ref: ../components/schemas/VerifyEmailRequest.yaml
   responses:
-    '204':
+    "204":
       description: Account active
-    '400':
+    "400":
       $ref: ../components/responses/BadRequest.yaml
+    "429":
+      $ref: ../components/responses/TooManyRequests.yaml
     default:
       $ref: ../components/responses/Error.yaml

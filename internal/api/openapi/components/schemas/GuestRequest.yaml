@@ -1,0 +1,15 @@
+type: object
+required:
+  - name
+  - email
+properties:
+  name:
+    type: string
+    minLength: 1
+  email:
+    type: string
+    format: email
+    maxLength: 254
+  phone:
+    type: string
+    description: E.164, such as +33612345678. Needed for SMS.

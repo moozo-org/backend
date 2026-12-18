@@ -1,0 +1,7 @@
+type: string
+description: Moderation state of a review.
+enum:
+  - pending
+  - reported
+  - published
+  - hidden

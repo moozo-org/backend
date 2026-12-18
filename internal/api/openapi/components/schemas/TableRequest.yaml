@@ -1,0 +1,17 @@
+type: object
+description: Send the id of an existing table to update it; omit it to create one.
+required:
+  - shape
+  - capacity
+  - position
+properties:
+  id:
+    type: string
+    format: uuid
+  shape:
+    $ref: ./TableShape.yaml
+  capacity:
+    type: integer
+    minimum: 1
+  position:
+    $ref: ./TablePosition.yaml

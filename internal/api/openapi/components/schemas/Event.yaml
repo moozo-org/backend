@@ -1,0 +1,29 @@
+type: object
+description: Guests and service requests are listed with their own routes.
+required:
+  - id
+  - organizer_id
+  - title
+  - description
+  - start_date
+  - end_date
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  organizer_id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  description:
+    type: string
+  start_date:
+    type: string
+    format: date
+  end_date:
+    type: string
+    format: date
+  status:
+    $ref: ./EventStatus.yaml

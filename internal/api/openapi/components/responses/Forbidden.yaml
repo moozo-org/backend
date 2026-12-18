@@ -1,4 +1,4 @@
-description: Authenticated, but the session's role is not allowed on this operation
+description: Authenticated but not allowed to do this, such as a role the operation does not allow
 content:
   application/json:
     schema:

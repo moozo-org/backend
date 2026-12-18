@@ -1,0 +1,90 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+get:
+  operationId: getRoom
+  tags:
+    - Events
+  summary: Get the room plan
+  description: "For the organizer, and read-only for guests (X-Guest-Token) when the seating plan option is enabled."
+  security:
+    - bearerAuth: [organizer]
+    - guestAuth: []
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Room.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+post:
+  operationId: createRoom
+  tags:
+    - Events
+  summary: Create the room plan
+  description: "One room plan per event. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RoomRequest.yaml
+  responses:
+    "201":
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Room.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml
+put:
+  operationId: updateRoom
+  tags:
+    - Events
+  summary: Update the room plan and its tables
+  description: "Tables sent with an id are updated, tables without one are created, and tables left out are removed (their guests lose their table). Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RoomRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Room.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

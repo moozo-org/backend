@@ -1,27 +1,164 @@
-openapi: 3.1.0
+openapi: "3.1.0"
 info:
   title: Moozo API
-  version: 1.0.0
+  version: "1.0.0"
+  description: >
+    The public API used by the organizer, provider and guest apps. Administration
+    routes live in admin_server.yaml and internal webhooks in internal_server.yaml.
+servers:
+  - url: /
+tags:
+  - name: Accounts
+    description: Sign-up, login and the account of the current user.
+  - name: Events
+    description: Events, their guests, settings, room plan, schedule and tasks.
+  - name: Photos
+    description: Photos shared by the guests of an event.
+  - name: Services
+    description: The catalog and the services and documents of providers.
+  - name: Service requests
+    description: Requests from organizers to providers, linking a service to an event.
+  - name: Reviews
+    description: Reviews of services.
+  - name: Payments
+    description: Payment methods, payments, refunds and disputes.
+  - name: Messaging
+    description: Conversations between organizers and providers, and notifications.
 paths:
   /auth/register:
-    $ref: "paths/auth_register.yaml"
+    $ref: paths/auth_register.yaml
   /auth/login:
-    $ref: "paths/auth_login.yaml"
+    $ref: paths/auth_login.yaml
   /auth/logout:
-    $ref: "paths/auth_logout.yaml"
+    $ref: paths/auth_logout.yaml
   /auth/verify:
-    $ref: "paths/auth_verify.yaml"
+    $ref: paths/auth_verify.yaml
   /auth/resend-verification:
-    $ref: "paths/auth_resend_verification.yaml"
+    $ref: paths/auth_resend_verification.yaml
   /auth/forgot-password:
-    $ref: "paths/auth_forgot_password.yaml"
+    $ref: paths/auth_forgot_password.yaml
   /auth/reset-password:
-    $ref: "paths/auth_reset_password.yaml"
+    $ref: paths/auth_reset_password.yaml
   /auth/change-password:
-    $ref: "paths/auth_change_password.yaml"
+    $ref: paths/auth_change_password.yaml
+  /users/me:
+    $ref: paths/users_me.yaml
+  /users/me/delete:
+    $ref: paths/users_me_delete.yaml
+  /users/me/email:
+    $ref: paths/users_me_email.yaml
+  /users/me/email/verify:
+    $ref: paths/users_me_email_verify.yaml
+  /events:
+    $ref: paths/events.yaml
+  /events/{event_id}:
+    $ref: paths/events_event_id.yaml
+  /events/{event_id}/cancel:
+    $ref: paths/events_event_id_cancel.yaml
+  /events/{event_id}/settings:
+    $ref: paths/events_event_id_settings.yaml
+  /events/{event_id}/guests:
+    $ref: paths/events_event_id_guests.yaml
+  /events/{event_id}/guests/delete:
+    $ref: paths/events_event_id_guests_delete.yaml
+  /events/{event_id}/guests/{guest_id}:
+    $ref: paths/events_event_id_guests_guest_id.yaml
+  /events/{event_id}/guests/rsvp:
+    $ref: paths/events_event_id_guests_rsvp.yaml
+  /events/{event_id}/guests/{guest_id}/rsvp/respond:
+    $ref: paths/events_event_id_guests_guest_id_rsvp_respond.yaml
+  /events/{event_id}/guests/access-code:
+    $ref: paths/events_event_id_guests_access-code.yaml
+  /events/{event_id}/guests/session:
+    $ref: paths/events_event_id_guests_session.yaml
+  /events/{event_id}/room:
+    $ref: paths/events_event_id_room.yaml
+  /events/{event_id}/schedule:
+    $ref: paths/events_event_id_schedule.yaml
+  /events/{event_id}/schedule/{step_id}:
+    $ref: paths/events_event_id_schedule_step_id.yaml
+  /events/{event_id}/tasks:
+    $ref: paths/events_event_id_tasks.yaml
+  /events/{event_id}/tasks/{task_id}:
+    $ref: paths/events_event_id_tasks_task_id.yaml
+  /guest/events/{event_id}/photos:
+    $ref: paths/guest_events_event_id_photos.yaml
+  /guest/events/{event_id}/photos/{photo_id}:
+    $ref: paths/guest_events_event_id_photos_photo_id.yaml
+  /services:
+    $ref: paths/services.yaml
+  /services/{service_id}:
+    $ref: paths/services_service_id.yaml
+  /services/{service_id}/images:
+    $ref: paths/services_service_id_images.yaml
+  /services/{service_id}/images/{image_id}:
+    $ref: paths/services_service_id_images_image_id.yaml
+  /services/{service_id}/pause:
+    $ref: paths/services_service_id_pause.yaml
+  /services/{service_id}/resume:
+    $ref: paths/services_service_id_resume.yaml
+  /providers/me:
+    $ref: paths/providers_me.yaml
+  /providers/me/services:
+    $ref: paths/providers_me_services.yaml
+  /providers/me/documents:
+    $ref: paths/providers_me_documents.yaml
+  /events/{event_id}/services/{service_id}/requests:
+    $ref: paths/events_event_id_services_service_id_requests.yaml
+  /events/{event_id}/service-requests:
+    $ref: paths/events_event_id_service-requests.yaml
+  /providers/me/service-requests:
+    $ref: paths/providers_me_service-requests.yaml
+  /service-requests/{request_id}/accept:
+    $ref: paths/service-requests_request_id_accept.yaml
+  /service-requests/{request_id}/refuse:
+    $ref: paths/service-requests_request_id_refuse.yaml
+  /service-requests/{request_id}/cancel:
+    $ref: paths/service-requests_request_id_cancel.yaml
+  /services/{service_id}/reviews:
+    $ref: paths/services_service_id_reviews.yaml
+  /reviews/{review_id}/reports:
+    $ref: paths/reviews_review_id_reports.yaml
+  /users/me/payment-methods:
+    $ref: paths/users_me_payment-methods.yaml
+  /users/me/payment-methods/{payment_method_id}:
+    $ref: paths/users_me_payment-methods_payment_method_id.yaml
+  /events/{event_id}/services/{service_id}/pay:
+    $ref: paths/events_event_id_services_service_id_pay.yaml
+  /users/me/payments:
+    $ref: paths/users_me_payments.yaml
+  /users/me/payments/{payment_id}:
+    $ref: paths/users_me_payments_payment_id.yaml
+  /users/me/payments/{payment_id}/invoice:
+    $ref: paths/users_me_payments_payment_id_invoice.yaml
+  /users/me/payments/{payment_id}/disputes:
+    $ref: paths/users_me_payments_payment_id_disputes.yaml
+  /users/me/payments/{payment_id}/disputes/{dispute_id}:
+    $ref: paths/users_me_payments_payment_id_disputes_dispute_id.yaml
+  /providers/me/payments:
+    $ref: paths/providers_me_payments.yaml
+  /providers/me/payments/{payment_id}/refund:
+    $ref: paths/providers_me_payments_payment_id_refund.yaml
+  /conversations:
+    $ref: paths/conversations.yaml
+  /conversations/{conversation_id}:
+    $ref: paths/conversations_conversation_id.yaml
+  /conversations/{conversation_id}/messages:
+    $ref: paths/conversations_conversation_id_messages.yaml
+  /conversations/{conversation_id}/read:
+    $ref: paths/conversations_conversation_id_read.yaml
+  /notifications:
+    $ref: paths/notifications.yaml
+  /notifications/read:
+    $ref: paths/notifications_read.yaml
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       description: Session token from POST /auth/login.
+    guestAuth:
+      type: apiKey
+      in: header
+      name: X-Guest-Token
+      description: Guest session token from POST /events/{event_id}/guests/session, valid for that event only.

@@ -1,0 +1,37 @@
+type: object
+required:
+  - event_id
+  - photo_sharing_enabled
+  - seating_plan_enabled
+  - rsvp_enabled
+  - send_mode
+  - mail_subject
+  - rsvp_mail_body
+  - auto_reminder_enabled
+  - auto_refuse_enabled
+properties:
+  event_id:
+    type: string
+    format: uuid
+  photo_sharing_enabled:
+    type: boolean
+  seating_plan_enabled:
+    type: boolean
+  rsvp_enabled:
+    type: boolean
+  send_mode:
+    $ref: ./SendMode.yaml
+  mail_subject:
+    type: string
+  rsvp_mail_body:
+    type: string
+  auto_reminder_enabled:
+    type: boolean
+  rsvp_reminder_delay_days:
+    type: integer
+  reminder_days_before_event:
+    type: integer
+  auto_refuse_enabled:
+    type: boolean
+  rsvp_auto_refuse_days:
+    type: integer

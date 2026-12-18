@@ -1,0 +1,12 @@
+type: object
+description: end_date is not before start_date.
+required:
+  - start_date
+  - end_date
+properties:
+  start_date:
+    type: string
+    format: date
+  end_date:
+    type: string
+    format: date

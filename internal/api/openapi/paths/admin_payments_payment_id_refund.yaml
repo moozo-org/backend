@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../components/parameters/PaymentId.yaml
+post:
+  operationId: adminRefundPayment
+  tags:
+    - Administration
+  summary: Refund a payment
+  description: "Typically to settle a dispute. 409 unless the payment is completed or partially refunded."
+  security:
+    - adminToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RefundRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Payment.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

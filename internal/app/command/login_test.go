@@ -28,7 +28,7 @@ func newJaneWithStatus(t *testing.T, repo *moozotest.Repository, status moozo.St
 	if err != nil {
 		t.Fatal(err)
 	}
-	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: "jane@example.com", PasswordHash: string(hash), Role: moozo.RolePlanner, Status: status}
+	u := &moozo.User{ID: uuid.Must(uuid.NewV7()), Email: "jane@example.com", PasswordHash: string(hash), Role: moozo.RoleOrganizer, Status: status}
 	if err := repo.Register(t.Context(), u); err != nil {
 		t.Fatal(err)
 	}

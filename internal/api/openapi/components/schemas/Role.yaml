@@ -1,5 +1,5 @@
 type: string
 enum:
-  - planner
+  - organizer
   - provider
   - admin

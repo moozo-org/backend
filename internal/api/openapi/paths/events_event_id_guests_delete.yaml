@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+post:
+  operationId: deleteGuests
+  tags:
+    - Events
+  summary: Remove several guests
+  description: "All or nothing: 404 when an id is not a guest of the event, and then no guest is removed. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/DeleteGuestsRequest.yaml
+  responses:
+    "204":
+      description: No content
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

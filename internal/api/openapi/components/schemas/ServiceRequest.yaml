@@ -1,0 +1,20 @@
+type: object
+required:
+  - id
+  - event_id
+  - service_id
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  service_id:
+    type: string
+    format: uuid
+  status:
+    $ref: ./ServiceRequestStatus.yaml
+  refusal_reason:
+    type: string

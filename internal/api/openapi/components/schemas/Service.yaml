@@ -1,0 +1,46 @@
+type: object
+required:
+  - id
+  - provider_id
+  - title
+  - description
+  - images
+  - availability
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+    description: Provider.id.
+  title:
+    type: string
+  description:
+    type: string
+  images:
+    type: array
+    items:
+      $ref: ./ServiceImage.yaml
+  category:
+    type: string
+  price:
+    type: integer
+    format: int64
+    minimum: 0
+    description: In the currency's minor unit (cents for EUR). Absent means on quote.
+  currency:
+    $ref: ./Currency.yaml
+  location:
+    type: string
+  availability:
+    type: array
+    items:
+      $ref: ./AvailabilityPeriod.yaml
+  special_conditions:
+    type: string
+  status:
+    $ref: ./ServiceStatus.yaml
+  refusal_reason:
+    type: string

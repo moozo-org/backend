@@ -1,0 +1,37 @@
+parameters:
+  - $ref: ../components/parameters/EventId.yaml
+post:
+  operationId: sendRsvp
+  tags:
+    - Events
+  summary: Send RSVP requests
+  description: "Sent through the channel chosen in the event settings (send_mode); a guest without a phone gets the email only. Sets each targeted guest to pending. 409 with code rsvp_disabled when RSVP is disabled in the event settings. Requires role: organizer."
+  security:
+    - bearerAuth: [organizer]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SendRsvpRequest.yaml
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../components/schemas/Guest.yaml
+    "400":
+      $ref: ../components/responses/BadRequest.yaml
+    "401":
+      $ref: ../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../components/responses/NotFound.yaml
+    "409":
+      $ref: ../components/responses/Conflict.yaml
+    default:
+      $ref: ../components/responses/Error.yaml

@@ -1,0 +1,22 @@
+type: object
+required:
+  - id
+  - event_id
+  - title
+  - status
+properties:
+  id:
+    type: string
+    format: uuid
+  event_id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  description:
+    type: string
+  due_date:
+    type: string
+    format: date
+  status:
+    $ref: ./TaskStatus.yaml

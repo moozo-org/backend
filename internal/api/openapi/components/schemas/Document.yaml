@@ -1,0 +1,17 @@
+type: object
+required:
+  - id
+  - url
+properties:
+  id:
+    type: string
+    format: uuid
+  provider_id:
+    type: string
+    format: uuid
+  dispute_id:
+    type: string
+    format: uuid
+  url:
+    type: string
+    format: uri

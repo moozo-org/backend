@@ -1,0 +1,6 @@
+type: string
+description: Guest answer to the invitation.
+enum:
+  - accepted
+  - refused
+  - pending
