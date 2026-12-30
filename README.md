@@ -108,7 +108,7 @@ They're plain `net/http` handlers mounted on a `ServeMux` in `main.go`, ahead of
 the ogen server. They serve static content, so codegen bought nothing, and
 keeping them out means the published spec describes only real API surface.
 
-They are registered only when `PRODUCTION` is false, so in production the
+They are registered only when `APP_ENV` is not `production`, so in production the
 routes cease to exist rather than returning 404 from a registered path.
 
 ## Configuration
@@ -119,10 +119,10 @@ See `.env.example`.
 | Variable | Default | Notes |
 |---|---|---|
 | `PORT` | `8080` | |
-| `PRODUCTION` | `false` | When true, `/docs` and `/docs/openapi.yaml` are not registered |
+| `APP_ENV` | none, required | `local`, `dev` or `production`; anything else, or unset, stops the server. `production` drops `/docs`, `/docs/openapi.yaml` and the `debug` field of errors. Only `local` may log emails instead of sending them, and only `local` may run the seed |
 | `MONGODB_URI` | `mongodb://localhost:27017` | No auth — local development only |
 | `MONGODB_DATABASE` | `moozo` | |
-| `BREVO_API_KEY` | | Brevo API key for transactional email. Unset: verification codes are logged instead. Required when `PRODUCTION` is true |
+| `BREVO_API_KEY` | | Brevo API key for transactional email. Unset: codes are logged instead, which only `APP_ENV=local` allows |
 | `MAIL_FROM_EMAIL` | | Sender address; must be verified in Brevo. Required with `BREVO_API_KEY` |
 | `MAIL_FROM_NAME` | `Moozo` | Sender name |
 
@@ -192,7 +192,9 @@ Emails go through [Brevo](https://developers.brevo.com)'s transactional API,
 chosen because it also does SMS. `pkg/brevo` is a generic client for its API;
 `internal/mail` writes the application's emails and sends them with it. Without `BREVO_API_KEY`
 the server logs each code instead — look for `verification code` or
-`password reset code` in the API logs. Production refuses to start without a key.
+`password reset code` in the API logs. This happens only with `APP_ENV=local`: `dev`
+and `production` refuse to start without a key, because anyone who can read
+the logs of a shared environment could reset any password.
 
 > Users created before verification existed have no `status` and cannot log
 > in. Drop the local database (`docker compose down -v`, or `db.dropDatabase()`
@@ -335,13 +337,13 @@ MONGODB_TEST_URI=mongodb://localhost:27017 go test ./...
 
 `cmd/seed` creates three accounts per role, admins included, through
 `command.CreateUser` (the role-unrestricted core of `RegisterUser`). It reads
-`MONGODB_URI` and `MONGODB_DATABASE` like the server, refuses to run when
-`PRODUCTION=true`, and skips accounts that already exist, so it is safe to
+`MONGODB_URI` and `MONGODB_DATABASE` like the server, runs only with
+`APP_ENV=local`, and skips accounts that already exist, so it is safe to
 rerun:
 
 ```sh
 docker compose up -d mongo
-go run ./cmd/seed
+APP_ENV=local go run ./cmd/seed
 ```
 
 Every seeded account has the password **`password123`** — local testing only.

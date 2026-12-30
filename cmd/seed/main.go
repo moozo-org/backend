@@ -1,5 +1,6 @@
 // Command seed creates test accounts for every role in a local database. It
-// is idempotent, and refuses to run when PRODUCTION is true.
+// is idempotent, and runs only with APP_ENV=local: its accounts, admins
+// included, share a password published in the README.
 package main
 
 import (
@@ -40,8 +41,8 @@ func main() {
 }
 
 func run(cfg Config) error {
-	if cfg.Production {
-		return errors.New("refusing to seed with PRODUCTION=true")
+	if cfg.Env != config.Local {
+		return fmt.Errorf("refusing to seed with APP_ENV=%s: seeding runs only with APP_ENV=local", cfg.Env)
 	}
 
 	db, disconnect, err := mongodb.Connect(cfg.MongoURI, cfg.MongoDatabase)

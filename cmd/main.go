@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -70,31 +71,17 @@ func run(cfg Config, logger *zap.Logger) error {
 		return err
 	}
 
-	handler := api.NewHandler(logger, cfg.Production, app.New(repo, repo, repo, repo, mailer))
+	handler := api.NewHandler(logger, cfg.IsProduction(), app.New(repo, repo, repo, repo, mailer))
 
 	srv, err := generated.NewServer(handler, handler,
-		generated.WithErrorHandler(api.ErrorHandler(logger, cfg.Production)),
+		generated.WithErrorHandler(api.ErrorHandler(logger, cfg.IsProduction())),
 		generated.WithMiddleware(middleware.LoggingMiddleware(logger)),
 	)
 	if err != nil {
 		return err
 	}
 
-	mux := http.NewServeMux()
-	if !cfg.Production {
-		mux.HandleFunc("GET /docs", handler.ServeDocs)
-		mux.HandleFunc("GET /docs/openapi.yaml", handler.ServeSpec)
-	}
-	mux.Handle("/", srv)
-
-	httpSrv := &http.Server{
-		Addr:              ":" + strconv.Itoa(cfg.Port),
-		Handler:           api.Recover(logger, cfg.Production, mux),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
-	}
+	httpSrv := newHTTPServer(cfg, logger, handler, srv)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -103,7 +90,8 @@ func run(cfg Config, logger *zap.Logger) error {
 	go func() {
 		logger.Info("starting server",
 			zap.String("addr", httpSrv.Addr),
-			zap.Bool("docs", !cfg.Production),
+			zap.String("env", string(cfg.Env)),
+			zap.Bool("docs", !cfg.IsProduction()),
 		)
 		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
@@ -123,8 +111,31 @@ func run(cfg Config, logger *zap.Logger) error {
 	return httpSrv.Shutdown(shutdownCtx)
 }
 
+// newHTTPServer mounts the API behind panic recovery. The docs routes are
+// registered only outside production, so there they do not exist at all
+// rather than answering 404 from a registered path.
+func newHTTPServer(cfg Config, logger *zap.Logger, handler *api.Handler, apiServer http.Handler) *http.Server {
+	mux := http.NewServeMux()
+	if !cfg.IsProduction() {
+		mux.HandleFunc("GET /docs", handler.ServeDocs)
+		mux.HandleFunc("GET /docs/openapi.yaml", handler.ServeSpec)
+	}
+	mux.Handle("/", apiServer)
+
+	return &http.Server{
+		Addr:              ":" + strconv.Itoa(cfg.Port),
+		Handler:           api.Recover(logger, cfg.IsProduction(), mux),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
+
 // newMailer sends through Brevo when BREVO_API_KEY is set. Without it, codes
-// are logged instead, which production refuses.
+// are logged instead, which only APP_ENV=local allows: the logs of a shared
+// environment are readable by others, and a logged password reset code
+// gives over the account.
 func newMailer(cfg Config, logger *zap.Logger) (moozo.Mailer, error) {
 	switch {
 	case cfg.BrevoAPIKey != "":
@@ -132,11 +143,11 @@ func newMailer(cfg Config, logger *zap.Logger) (moozo.Mailer, error) {
 			return nil, errors.New("MAIL_FROM_EMAIL is required with BREVO_API_KEY")
 		}
 		return mail.NewBrevo(brevo.NewClient(cfg.BrevoAPIKey), cfg.MailFromEmail, cfg.MailFromName), nil
-	case cfg.Production:
-		return nil, errors.New("BREVO_API_KEY is required when PRODUCTION is true")
-	default:
+	case cfg.Env == config.Local:
 		logger.Warn("BREVO_API_KEY is unset: verification codes are logged, not emailed")
 		return mail.NewLog(logger), nil
+	default:
+		return nil, fmt.Errorf("BREVO_API_KEY is required when APP_ENV is %s", cfg.Env)
 	}
 }
 

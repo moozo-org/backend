@@ -9,7 +9,7 @@ services:
       - "8080:8080"
     environment:
       PORT: 8080
-      PRODUCTION: "false"
+      APP_ENV: local
       MONGODB_URI: mongodb://mongo:27017
       BREVO_API_KEY: ${BREVO_API_KEY:-}
       MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-}
