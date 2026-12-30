@@ -1,0 +1,21 @@
+{
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "title": "Event",
+      "required": ["_id", "organizer_id", "title", "description", "start_date", "end_date", "status", "created_at", "updated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "_id": { "bsonType": "binData" },
+        "organizer_id": { "bsonType": "binData", "description": "ID of the organizer who owns the event" },
+        "title": { "bsonType": "string", "minLength": 3 },
+        "description": { "bsonType": "string" },
+        "start_date": { "bsonType": "date", "description": "first day, at midnight UTC" },
+        "end_date": { "bsonType": "date", "description": "last day, at midnight UTC; not before start_date" },
+        "status": { "enum": ["active", "cancelled"] },
+        "created_at": { "bsonType": "date" },
+        "updated_at": { "bsonType": "date" }
+      }
+    }
+  }
+}
