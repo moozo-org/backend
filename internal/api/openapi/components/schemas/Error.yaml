@@ -11,4 +11,4 @@ properties:
     example: Internal Server Error
   debug:
     type: string
-    description: Underlying error; omitted unless PRODUCTION is false.
+    description: Underlying error; omitted when APP_ENV is production.
