@@ -193,6 +193,7 @@ func TestSpecEnumsMatchDomain(t *testing.T) {
 		"RegisterRole": {spec: enumValues(generated.RegisterRole("").AllValues()), domain: enumValues(moozo.SelfServiceRoles)},
 		"Role":         {spec: enumValues(generated.Role("").AllValues()), domain: enumValues(moozo.Roles)},
 		"UserStatus":   {spec: enumValues(generated.UserStatus("").AllValues()), domain: enumValues(moozo.Statuses)},
+		"EventStatus":  {spec: enumValues(generated.EventStatus("").AllValues()), domain: enumValues(moozo.EventStatuses)},
 	}
 
 	for name, tc := range cases {

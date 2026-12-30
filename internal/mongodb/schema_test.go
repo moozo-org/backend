@@ -63,6 +63,7 @@ func TestSchemasMatchDocuments(t *testing.T) {
 		VerificationCodesCollectionName:  reflect.TypeFor[verificationCodeDocument](),
 		PasswordResetCodesCollectionName: reflect.TypeFor[verificationCodeDocument](),
 		RateLimitsCollectionName:         reflect.TypeFor[rateLimitDocument](),
+		EventsCollectionName:             reflect.TypeFor[eventDocument](),
 	}
 
 	for collection, doc := range cases {
@@ -109,6 +110,19 @@ func TestSchemaStatusesMatchDomain(t *testing.T) {
 	_, schema := loadSchema(t, UsersCollectionName)
 	if got := slices.Sorted(slices.Values(schema.Properties["status"].Enum)); !slices.Equal(got, statuses) {
 		t.Errorf("status enum = %v, moozo.Statuses = %v", got, statuses)
+	}
+}
+
+func TestSchemaEventStatusesMatchDomain(t *testing.T) {
+	var statuses []string
+	for _, s := range moozo.EventStatuses {
+		statuses = append(statuses, string(s))
+	}
+	slices.Sort(statuses)
+
+	_, schema := loadSchema(t, EventsCollectionName)
+	if got := slices.Sorted(slices.Values(schema.Properties["status"].Enum)); !slices.Equal(got, statuses) {
+		t.Errorf("status enum = %v, moozo.EventStatuses = %v", got, statuses)
 	}
 }
 
