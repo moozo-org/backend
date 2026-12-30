@@ -81,21 +81,7 @@ func run(cfg Config, logger *zap.Logger) error {
 		return err
 	}
 
-	mux := http.NewServeMux()
-	if !cfg.IsProduction() {
-		mux.HandleFunc("GET /docs", handler.ServeDocs)
-		mux.HandleFunc("GET /docs/openapi.yaml", handler.ServeSpec)
-	}
-	mux.Handle("/", srv)
-
-	httpSrv := &http.Server{
-		Addr:              ":" + strconv.Itoa(cfg.Port),
-		Handler:           api.Recover(logger, cfg.IsProduction(), mux),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
-	}
+	httpSrv := newHTTPServer(cfg, logger, handler, srv)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -123,6 +109,27 @@ func run(cfg Config, logger *zap.Logger) error {
 	defer cancel()
 
 	return httpSrv.Shutdown(shutdownCtx)
+}
+
+// newHTTPServer mounts the API behind panic recovery. The docs routes are
+// registered only outside production, so there they do not exist at all
+// rather than answering 404 from a registered path.
+func newHTTPServer(cfg Config, logger *zap.Logger, handler *api.Handler, apiServer http.Handler) *http.Server {
+	mux := http.NewServeMux()
+	if !cfg.IsProduction() {
+		mux.HandleFunc("GET /docs", handler.ServeDocs)
+		mux.HandleFunc("GET /docs/openapi.yaml", handler.ServeSpec)
+	}
+	mux.Handle("/", apiServer)
+
+	return &http.Server{
+		Addr:              ":" + strconv.Itoa(cfg.Port),
+		Handler:           api.Recover(logger, cfg.IsProduction(), mux),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 }
 
 // newMailer sends through Brevo when BREVO_API_KEY is set. Without it, codes

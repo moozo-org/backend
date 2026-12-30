@@ -2,11 +2,15 @@ package main
 
 import (
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"testing"
 
 	"go.uber.org/zap"
 
+	"moozo/internal/api"
+	"moozo/internal/app"
 	"moozo/internal/config"
 	"moozo/internal/mail"
 
@@ -153,4 +157,38 @@ func TestNewMailer(t *testing.T) {
 
 func env(e config.Env) Config {
 	return Config{Environment: config.Environment{Env: e}}
+}
+
+// The docs follow APP_ENV: served in local and dev, absent in production,
+// where the request falls through to the API server instead.
+func TestNewHTTPServerDocs(t *testing.T) {
+	apiServer := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusTeapot)
+	})
+
+	for e, wantDocs := range map[config.Env]bool{config.Local: true, config.Dev: true, config.Production: false} {
+		t.Run(string(e), func(t *testing.T) {
+			cfg := env(e)
+			cfg.Port = 9090
+			handler := api.NewHandler(zap.NewNop(), cfg.IsProduction(), app.Application{})
+			srv := newHTTPServer(cfg, zap.NewNop(), handler, apiServer)
+
+			if srv.Addr != ":9090" {
+				t.Errorf("Addr = %q, want :9090", srv.Addr)
+			}
+			for _, path := range []string{"/docs", "/docs/openapi.yaml"} {
+				rec := httptest.NewRecorder()
+				srv.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+				if served := rec.Code == http.StatusOK; served != wantDocs {
+					t.Errorf("GET %s = %d, want docs served: %v", path, rec.Code, wantDocs)
+				}
+			}
+
+			rec := httptest.NewRecorder()
+			srv.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/auth/login", nil))
+			if rec.Code != http.StatusTeapot {
+				t.Errorf("GET /auth/login = %d, want it routed to the API server", rec.Code)
+			}
+		})
+	}
 }
